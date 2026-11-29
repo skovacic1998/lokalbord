@@ -8,6 +8,12 @@ export const metadata: Metadata = {
 
 const updates = [
   {
+    date: "2026-11-29",
+    dateLabel: "29. 11. 2026.",
+    title: "Pogledaj kako radi Lokalbord",
+    description: "Novi kratki video pokazuje kako razgledati pano, otvoriti događaj i dodati svoj plakat. Pronađi ga na stranici Kako koristiti.",
+  },
+  {
     date: "2026-11-24",
     dateLabel: "24. 11. 2026.",
     title: "Lokalbord ima tamni način",
