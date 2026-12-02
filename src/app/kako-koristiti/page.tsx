@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "@/components/info/info-page";
 
-export const metadata: Metadata = { title: "Kako koristiti — Lokalbord" };
+export const metadata: Metadata = {
+  title: "Kako koristiti — Lokalbord",
+  description: "Saznaj kako razgledati pano, pronaći događaje u Kutini i dodati svoj plakat na Lokalbord.",
+};
 
 export default function HowToPage() {
   return (

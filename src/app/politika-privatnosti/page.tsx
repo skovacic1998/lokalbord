@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info/info-page";
 
-export const metadata: Metadata = { title: "Politika privatnosti — Lokalbord" };
+export const metadata: Metadata = {
+  title: "Politika privatnosti — Lokalbord",
+  description: "Saznaj kako Lokalbord obrađuje osobne podatke i koristi kolačiće.",
+};
 
 export default function PrivacyPage() {
   return (

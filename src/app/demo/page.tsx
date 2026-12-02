@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { InfoPage } from "@/components/info/info-page";
 
-export const metadata: Metadata = { title: "Video vodič — Lokalbord" };
+export const metadata: Metadata = {
+  title: "Video vodič — Lokalbord",
+  description: "Pogledaj kratki video vodič i saznaj kako razgledati Lokalbord i dodati svoj plakat.",
+};
 
 export default function DemoPage() {
   return (

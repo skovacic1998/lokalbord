@@ -76,13 +76,16 @@ export function Lokalbord() {
   return (
     <>
       <header className="wall-bar">
-        <button
-          type="button"
-          onClick={navigation.resetView}
-          aria-label="Lokalbord — prikaži cijeli pano"
-        >
-          LOKALBORD
-        </button>
+        <div className="wall-brand">
+          <button
+            type="button"
+            onClick={navigation.resetView}
+            aria-label="Lokalbord — prikaži cijeli pano"
+          >
+            LOKALBORD
+          </button>
+          <h1>Događaji u Kutini</h1>
+        </div>
         <div className="wall-actions">
           <ThemeToggle />
           <button type="button" onClick={() => setSubmitOpen(true)}>

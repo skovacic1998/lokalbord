@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "@/components/info/info-page";
 
-export const metadata: Metadata = { title: "Uvjeti korištenja — Lokalbord" };
+export const metadata: Metadata = {
+  title: "Uvjeti korištenja — Lokalbord",
+  description: "Pročitaj uvjete korištenja Lokalborda i pravila objavljivanja događaja na panou.",
+};
 
 export default function TermsPage() {
   return (

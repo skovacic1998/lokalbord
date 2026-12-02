@@ -104,6 +104,15 @@ textarea:focus-visible,
   align-items: center;
   gap: 18px;
 }
+.wall-brand h1 {
+  display: table;
+  margin: 0;
+  padding: 2px 4px;
+  background: var(--page-overlay);
+  color: var(--muted);
+  font: 11px monospace;
+  text-shadow: 0 0 5px var(--page), 0 0 10px var(--page);
+}
 .theme-toggle {
   display: inline-flex;
   align-items: center;

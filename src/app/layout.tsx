@@ -3,8 +3,8 @@ import "./globals.css";
 import { AnalyticsConsent } from "@/components/analytics-consent";
 
 export const metadata: Metadata = {
-  title: "Lokalbord — događaji na jednom mjestu",
-  description: "Digitalna oglasna ploča za događaje u tvom gradu.",
+  metadataBase: new URL("https://lokalbord.skovacic.dev"),
+  title: "Događaji u Kutini — Lokalbord",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
