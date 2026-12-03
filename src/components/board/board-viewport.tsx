@@ -1,7 +1,6 @@
 import type { BoardNavigation } from "@/hooks/use-board-navigation";
-import { toBoardPixels } from "@/lib/board";
-import { isEventToday, type Event } from "@/lib/events";
-import { Poster } from "./poster";
+import type { Event } from "@/lib/events";
+import { BoardPoster } from "./board-poster";
 
 type BoardViewportProps = {
   events: Event[];
@@ -37,34 +36,14 @@ export function BoardViewport({ events, newPosterIds, now, navigation, onSelect,
         }}
       >
         {events.map((event) => (
-          <div
-            className="poster-position"
-            key={event.id}
-            style={{ left: toBoardPixels(event).x, top: toBoardPixels(event).y }}
-          >
-            <div
-              className="poster-frame"
-              data-poster-id={event.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`${newPosterIds.has(event.id) ? "Novo: " : ""}${isEventToday(event, now) ? "Večeras: " : ""}${event.title}, ${event.dateLabel}, ${event.venue}`}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelect(event);
-                }
-              }}
-            >
-              <Poster event={event} image={event.previewImage ?? event.image} />
-              {(newPosterIds.has(event.id) || isEventToday(event, now)) && (
-                <div className="poster-badges" aria-hidden="true"
-                  style={{ transform: `scale(${Math.min(isEventToday(event, now) ? 3 : 5.5, 1 / view.scale)})` }}>
-                  {newPosterIds.has(event.id) && <span className="poster-new">NOVO</span>}
-                  {isEventToday(event, now) && <span className="poster-tonight">VEČERAS</span>}
-                </div>
-              )}
-            </div>
-          </div>
+          <BoardPoster
+            key={`${event.id}:${event.previewImage ?? event.image ?? ""}`}
+            event={event}
+            isNew={newPosterIds.has(event.id)}
+            now={now}
+            scale={view.scale}
+            onSelect={onSelect}
+          />
         ))}
       </div>
       {isLoading && (

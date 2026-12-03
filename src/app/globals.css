@@ -11,6 +11,11 @@
   --button-text: #fff;
   --error: #a42b20;
   --draft-bg: #fff8e7;
+  --poster-edge: transparent;
+  --poster-edge-width: 1px;
+  --poster-shadow: 0 1px 2px #00000024, 0 5px 10px -3px #00000026;
+  --poster-hover-shadow: 0 2px 3px #00000024, 0 12px 20px -5px #00000038;
+  --poster-corner-shadow: #00000026;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -26,6 +31,11 @@
     --button-text: #222;
     --error: #ff9c91;
     --draft-bg: #3a3222;
+    --poster-edge: #ffffff50;
+    --poster-edge-width: 2px;
+    --poster-shadow: 0 -2px 0 #ffffff38, 0 2px 4px #000000a6, 0 10px 18px -4px #00000099;
+    --poster-hover-shadow: 0 -2px 0 #ffffff50, 0 3px 5px #000000b3, 0 18px 28px -5px #000000b3;
+    --poster-corner-shadow: #00000080;
   }
 }
 :root[data-theme="dark"] {
@@ -41,6 +51,11 @@
   --button-text: #222;
   --error: #ff9c91;
   --draft-bg: #3a3222;
+  --poster-edge: #ffffff50;
+  --poster-edge-width: 2px;
+  --poster-shadow: 0 -2px 0 #ffffff38, 0 2px 4px #000000a6, 0 10px 18px -4px #00000099;
+  --poster-hover-shadow: 0 -2px 0 #ffffff50, 0 3px 5px #000000b3, 0 18px 28px -5px #000000b3;
+  --poster-corner-shadow: #00000080;
 }
 * {
   box-sizing: border-box;
@@ -256,20 +271,78 @@ textarea:focus-visible,
   font: 12px monospace;
 }
 .poster-position {
+  --poster-tilt: -0.8deg;
   position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 160px;
   height: 224px;
   transform: translate(-50%, -50%);
 }
+.poster-position:focus-within {
+  z-index: 4;
+}
+.poster-hit-area {
+  position: relative;
+  flex: none;
+}
 .poster-frame {
   position: relative;
+  isolation: isolate;
   color: #222;
   width: 100%;
   height: 100%;
   background: var(--surface);
-  box-shadow: 0 1px 5px #00000014;
+  outline: var(--poster-edge-width) solid var(--poster-edge);
+  box-shadow: var(--poster-shadow);
+  transform: rotate(var(--poster-tilt));
+  transition: transform 220ms ease, box-shadow 220ms ease;
   cursor: pointer;
-  overflow: hidden;
+}
+/* Shadows below the corners suggest a sheet lifting gently off the board. */
+.poster-frame::before,
+.poster-frame::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 4px;
+  width: 44%;
+  height: 16px;
+  box-shadow: 0 7px 7px var(--poster-corner-shadow);
+  pointer-events: none;
+}
+.poster-frame::before {
+  left: 5px;
+  transform: rotate(-4deg);
+}
+.poster-frame::after {
+  right: 5px;
+  transform: rotate(4deg);
+}
+.poster-frame:focus-visible {
+  transform: translateY(-4px) rotate(0deg) scale(1.025);
+  box-shadow: var(--poster-hover-shadow);
+}
+@media (hover: hover) and (pointer: fine) {
+  .poster-position:has(.poster-hit-area:hover) {
+    z-index: 4;
+  }
+  .board-viewport:not(:active) .poster-hit-area:hover .poster-frame {
+    transform: translateY(-4px) rotate(0deg) scale(1.025);
+    box-shadow: var(--poster-hover-shadow);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-frame {
+    transition: none;
+  }
+  .poster-frame:focus-visible {
+    transform: rotate(var(--poster-tilt));
+  }
+  .board-viewport:not(:active) .poster-hit-area:hover .poster-frame {
+    transform: rotate(var(--poster-tilt));
+  }
 }
 .poster-badges {
   position: absolute;
@@ -298,6 +371,25 @@ textarea:focus-visible,
   width: 218px;
   height: 306px;
   zoom: 0.734;
+}
+/* The stable hit area is sized to the image after it loads. */
+.poster-frame > .poster-art:has(.poster-upload) {
+  width: 100%;
+  height: 100%;
+  zoom: 1;
+  background: transparent;
+}
+.poster-frame .poster-upload {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+.poster-art.poster-image-loading {
+  background: var(--skeleton);
+}
+.poster-image-loading .poster-upload {
+  opacity: 0;
 }
 .poster-art {
   color: #222;
