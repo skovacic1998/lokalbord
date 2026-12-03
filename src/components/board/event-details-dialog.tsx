@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { ArrowLeft, CalendarDays, MapPin, Share2 } from "lucide-react";
+import { captureAnalytics } from "@/lib/analytics";
 import type { Event } from "@/lib/events";
 import { formatDate } from "@/lib/format-date";
 import { Modal } from "./modal";
@@ -33,6 +34,11 @@ export function EventDetailsDialog({
     if (navigator.share) {
       try {
         await navigator.share({ title: event.title, url: url.toString() });
+        captureAnalytics("event_shared", {
+          event_id: event.id,
+          category: event.category,
+          share_method: "native_share",
+        });
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
         setCopyStatus("Dijeljenje nije uspjelo.");
@@ -42,6 +48,11 @@ export function EventDetailsDialog({
 
     try {
       await navigator.clipboard.writeText(url.toString());
+      captureAnalytics("event_shared", {
+        event_id: event.id,
+        category: event.category,
+        share_method: "clipboard",
+      });
       setCopyStatus("Poveznica je kopirana.");
     } catch (error) {
       console.error("Kopiranje poveznice nije uspjelo", error);

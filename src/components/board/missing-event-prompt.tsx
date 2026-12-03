@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, Share2 } from "lucide-react";
+import { captureAnalytics } from "@/lib/analytics";
 import { Modal } from "./modal";
 
 export function MissingEventPrompt() {
@@ -16,6 +17,7 @@ export function MissingEventPrompt() {
   async function copyMessage() {
     try {
       await navigator.clipboard.writeText(message);
+      captureAnalytics("organizer_invitation_copied");
       setStatus("Poruka je kopirana.");
     } catch {
       setStatus("Kopiranje nije uspjelo. Označi i kopiraj poruku iznad.");
@@ -25,6 +27,7 @@ export function MissingEventPrompt() {
   async function shareMessage() {
     try {
       await navigator.share({ text: message });
+      captureAnalytics("organizer_invitation_shared");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       setStatus("Dijeljenje nije uspjelo. Možeš kopirati poruku.");

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <InfoPage title="Politika privatnosti" intro="Koje podatke koristimo kada posjetiš Lokalbord ili predložiš događaj i koja su tvoja prava.">
-      <p>Zadnja izmjena: 11. studenoga 2026.</p>
+      <p>Zadnja izmjena: 3. prosinca 2026.</p>
       <section>
         <h2>Tko je odgovoran za podatke?</h2>
         <p>Voditelj obrade je Silvio Kovačić. Za pitanja o privatnosti i ostvarivanje prava možeš se javiti na <a href="mailto:silviokovacicofficial@gmail.com">silviokovacicofficial@gmail.com</a>.</p>
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Kolačići i promjene politike</h2>
-        <p>Uz tvoju privolu koristimo Google Analytics za statistiku posjeta, uključujući broj posjetitelja i pregledanih stranica. Google koristi analitičke kolačiće i obrađuje podatke o posjetu. Privolu možeš promijeniti odabirom opcije „Postavke kolačića” na dnu stranice.</p>
+        <p>Uz tvoju privolu koristimo Google Analytics za statistiku posjeta, uključujući broj posjetitelja i pregledanih stranica. Google koristi analitičke kolačiće i obrađuje podatke o posjetu. Uz istu privolu koristimo PostHog (EU) za analizu otvaranja i dijeljenja plakata, slanja prijedloga te tehničkih pogrešaka. PostHog koristi identifikator preglednika i podatke o posjetu; u prilagođene analitičke događaje ne šaljemo ime ni email iz obrasca. Uz privolu uključujemo i snimanje interakcija na stranici (Session Replay), poput klikova, pomicanja i otvaranja plakata, kako bismo razumjeli korištenje panoa i poboljšali ga. Vrijednosti unesene u obrasce, nazivi odabranih datoteka i poruke pogrešaka obrasca maskirani su prije slanja snimke PostHogu. Ne snimamo sadržaj mrežnih zahtjeva ni njihova zaglavlja, niti konzolu preglednika. Odbijanjem ili povlačenjem privole snimanje se zaustavlja. Privolu možeš promijeniti odabirom opcije „Postavke kolačića” na dnu stranice.</p>
         <p>Politiku možemo ažurirati kada se promijeni način rada stranice ili obrade podataka.</p>
       </section>
     </InfoPage>

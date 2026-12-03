@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Event, type EventSubmissionDraft } from "@/lib/events";
 import { getCurrentEvents, submitEvent as sendEventSubmission } from "@/lib/events-api";
+import { posthogLog } from "@/lib/posthog-log";
 
 export function useBoardEvents() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -26,10 +27,16 @@ export function useBoardEvents() {
     const controller = new AbortController();
 
     getCurrentEvents(controller.signal)
-      .then(setEvents)
+      .then((loadedEvents) => {
+        setEvents(loadedEvents);
+        posthogLog.info("event_board_load_completed", {
+          event_count: loadedEvents.length,
+        });
+      })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError") return;
         setLoadError(true);
+        posthogLog.warn("event_board_load_failed");
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsLoading(false);
@@ -49,11 +56,15 @@ export function useBoardEvents() {
 
   async function submitEvent(draft: EventSubmissionDraft, imageFile: File | null) {
     const result = await sendEventSubmission(draft, imageFile);
+    posthogLog.info("event_submission_request_completed", {
+      poster_uploaded: result.posterUploaded,
+    });
     setNotice(result.posterUploaded
       ? "Prijedlog je poslan na pregled. Nakon odobrenja pojavit će se na panou."
       : "Prijedlog je poslan na pregled, ali plakat nije učitan.");
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(null), 6500);
+    return result;
   }
 
   return { activeEvents, now, submitEvent, notice, isLoading, loadError, refresh };

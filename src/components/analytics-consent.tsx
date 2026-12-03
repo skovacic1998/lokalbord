@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { analyticsConsentKey, readAnalyticsConsent, setPostHogConsent } from "@/lib/analytics";
 import { useEffect, useState } from "react";
 
 const measurementId = "G-5FZ6JF79WL";
-const consentKey = "lokalbord-analytics-consent";
+const consentKey = analyticsConsentKey;
 
 declare global {
   interface Window {
@@ -20,13 +21,22 @@ export function AnalyticsConsent() {
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem(consentKey);
-    setChoice(stored);
-    setReady(true);
-    if (stored === "accepted") loadAnalytics();
+    function syncConsent() {
+      const stored = readAnalyticsConsent();
+      setChoice(stored);
+      setReady(true);
+      applyConsent(stored === "accepted");
+    }
+    function handleStorage(event: StorageEvent) {
+      if (event.key === consentKey || event.key === null) syncConsent();
+    }
+    syncConsent();
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
   function loadAnalytics() {
+    setPostHogConsent(true);
     window[`ga-disable-${measurementId}`] = false;
     if (window.gtag) {
       window.gtag("consent", "update", { analytics_storage: "granted" });
@@ -43,12 +53,21 @@ export function AnalyticsConsent() {
   }
 
   function choose(value: "accepted" | "rejected") {
-    localStorage.setItem(consentKey, value);
+    try {
+      localStorage.setItem(consentKey, value);
+    } catch {
+      // Still apply the choice for this tab when storage is unavailable.
+    }
     setChoice(value);
     setEditing(false);
-    if (value === "accepted") {
+    applyConsent(value === "accepted");
+  }
+
+  function applyConsent(accepted: boolean) {
+    if (accepted) {
       loadAnalytics();
     } else {
+      setPostHogConsent(false);
       window[`ga-disable-${measurementId}`] = true;
       if (window.gtag) window.gtag("consent", "update", { analytics_storage: "denied" });
       document.cookie = "_ga=; Max-Age=0; path=/";
@@ -62,7 +81,7 @@ export function AnalyticsConsent() {
       <button className="cookie-settings" onClick={() => setEditing(true)}>Postavke kolačića</button>
       {(!choice || editing) && (
         <aside className="cookie-banner" aria-label="Postavke kolačića">
-          <p>Uz tvoju privolu koristimo Google Analytics kako bismo saznali koliko ljudi posjećuje Lokalbord. Više u <Link href="/politika-privatnosti">politici privatnosti</Link>.</p>
+          <p>Uz tvoju privolu koristimo Google Analytics za statistiku posjeta i PostHog za analizu korištenja, uključujući snimke interakcija na panou. Unosi u obrasce su maskirani. Više u <Link href="/politika-privatnosti">politici privatnosti</Link>.</p>
           <div>
             <button onClick={() => choose("accepted")}>Prihvati</button>
             <button onClick={() => choose("rejected")}>Odbij</button>

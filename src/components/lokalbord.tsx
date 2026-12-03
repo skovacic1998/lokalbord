@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
 import Link from "next/link";
+import { canCaptureAnalytics, captureAnalytics, subscribeAnalytics } from "@/lib/analytics";
 import { BoardViewport } from "@/components/board/board-viewport";
 import { EventDetailsDialog } from "@/components/board/event-details-dialog";
 import { Modal } from "@/components/board/modal";
@@ -31,11 +32,43 @@ export function Lokalbord() {
   const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
   const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh);
 
+  const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
+  const trackedPoster = useRef<string | null>(null);
+  const trackedSubmission = useRef(false);
+
+  useEffect(() => {
+    if (!selected) {
+      trackedPoster.current = null;
+      return;
+    }
+    if (!analyticsEnabled || trackedPoster.current === selected.id) return;
+    captureAnalytics("event_details_opened", {
+      event_id: selected.id,
+      category: selected.category,
+    });
+    trackedPoster.current = selected.id;
+  }, [selected, analyticsEnabled]);
+
+  useEffect(() => {
+    if (!submitOpen) {
+      trackedSubmission.current = false;
+      return;
+    }
+    if (!analyticsEnabled || trackedSubmission.current) return;
+    captureAnalytics("event_submission_started");
+    trackedSubmission.current = true;
+  }, [submitOpen, analyticsEnabled]);
+
   async function handleSubmit(
     draft: EventSubmissionDraft,
     imageFile: File | null,
   ) {
-    await submitEvent(draft, imageFile);
+    const result = await submitEvent(draft, imageFile);
+    captureAnalytics("event_submission_completed", {
+      category: draft.category,
+      poster_selected: Boolean(imageFile),
+      poster_uploaded: result.posterUploaded,
+    });
     setSubmitOpen(false);
   }
 
