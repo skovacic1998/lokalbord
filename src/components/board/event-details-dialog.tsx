@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ArrowLeft, CalendarDays, MapPin, Share2 } from "lucide-react";
 import type { Event } from "@/lib/events";
 import { formatDate } from "@/lib/format-date";
@@ -9,6 +9,16 @@ type EventDetailsDialogProps = {
   event: Event;
   onClose: () => void;
 };
+
+function DetailPoster({ event }: { event: Event }) {
+  const [ratio, setRatio] = useState(246 / 348);
+
+  return (
+    <div className="detail-poster" style={{ "--detail-poster-ratio": ratio } as CSSProperties}>
+      <Poster event={event} onImageLoad={(width, height) => setRatio(width / height)} />
+    </div>
+  );
+}
 
 export function EventDetailsDialog({
   event,
@@ -41,8 +51,8 @@ export function EventDetailsDialog({
 
   return (
     <Modal className="detail-modal" titleId="detail-title" onClose={onClose}>
-      <div className="detail-poster">
-        <Poster event={event} />
+      <div className="detail-poster-column">
+        <DetailPoster key={`${event.id}:${event.image ?? ""}`} event={event} />
       </div>
       <div className="detail-copy">
         <span className="eyebrow">{event.category.toUpperCase()} / KUTINA</span>
