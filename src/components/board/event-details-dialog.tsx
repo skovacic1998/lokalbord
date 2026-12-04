@@ -16,7 +16,7 @@ function DetailPoster({ event }: { event: Event }) {
 
   return (
     <div className="detail-poster" style={{ "--detail-poster-ratio": ratio } as CSSProperties}>
-      <Poster event={event} onImageLoad={(width, height) => setRatio(width / height)} />
+      <Poster event={event} image={event.previewImage ?? event.image} onImageLoad={(width, height) => setRatio(width / height)} />
     </div>
   );
 }
@@ -63,7 +63,7 @@ export function EventDetailsDialog({
   return (
     <Modal className="detail-modal" titleId="detail-title" onClose={onClose}>
       <div className="detail-poster-column">
-        <DetailPoster key={`${event.id}:${event.image ?? ""}`} event={event} />
+        <DetailPoster key={`${event.id}:${event.previewImage ?? event.image ?? ""}`} event={event} />
       </div>
       <div className="detail-copy">
         <span className="eyebrow">{event.category.toUpperCase()} / KUTINA</span>

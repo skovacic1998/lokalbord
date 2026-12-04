@@ -515,6 +515,18 @@ textarea:focus-visible,
   outline: var(--poster-edge-width) solid var(--poster-edge);
   box-shadow: var(--poster-shadow);
 }
+.detail-poster .poster-image-loading {
+  animation: detail-loading-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes detail-loading-pulse {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-poster .poster-image-loading {
+    animation: none;
+  }
+}
 .detail-poster .poster-upload {
   display: block;
   background: transparent;
