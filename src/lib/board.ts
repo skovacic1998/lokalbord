@@ -8,7 +8,7 @@ export const BOARD_WIDTH = 2100;
 export const BOARD_HEIGHT = 2300;
 export const MAX_SCALE = 2;
 export const INITIAL_SCALE = 0.1;
-const MOBILE_INITIAL_SCALE = 0.55;
+const MOBILE_INITIAL_SCALE = 0.85;
 const MOBILE_BREAKPOINT = 600;
 const VIEW_PADDING = 24;
 
