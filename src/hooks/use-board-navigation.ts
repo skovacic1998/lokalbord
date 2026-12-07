@@ -27,6 +27,8 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
   const [ready, setReady] = useState(false);
   const viewportRef = useRef<HTMLElement>(null);
   const viewportSize = useRef<ViewportSize>({ width: 0, height: 0 });
+  const pendingUpdates = useRef<Array<(view: BoardView) => BoardView>>([]);
+  const animationFrame = useRef<number | null>(null);
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture | null>(null);
   const drag = useRef<Drag | null>(null);
@@ -36,6 +38,27 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
       typeof update === "function" ? update(previous) : update,
       viewportSize.current,
     ));
+  }
+
+  function cancelPendingUpdates() {
+    if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
+    animationFrame.current = null;
+    pendingUpdates.current = [];
+  }
+
+  function flushPendingUpdates() {
+    if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current);
+    animationFrame.current = null;
+    const updates = pendingUpdates.current;
+    pendingUpdates.current = [];
+    if (updates.length) updateView((previous) => updates.reduce(
+      (current, update) => constrainView(update(current), viewportSize.current), previous,
+    ));
+  }
+
+  function queueViewUpdate(update: (view: BoardView) => BoardView) {
+    pendingUpdates.current.push(update);
+    if (animationFrame.current === null) animationFrame.current = requestAnimationFrame(flushPendingUpdates);
   }
 
   function clampScale(scale: number) {
@@ -48,6 +71,7 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
 
     function onWheel(e: WheelEvent) {
       e.preventDefault();
+      flushPendingUpdates();
       const rect = element!.getBoundingClientRect();
       const px = e.clientX - rect.left - rect.width / 2;
       const py = e.clientY - rect.top - rect.height / 2;
@@ -66,6 +90,7 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
 
     let initialized = false;
     const observer = new ResizeObserver(([entry]) => {
+      cancelPendingUpdates();
       const previousSize = viewportSize.current;
       const size = { width: entry.contentRect.width, height: entry.contentRect.height };
       if (!size.width || !size.height) return;
@@ -82,6 +107,7 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
     observer.observe(element);
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => {
+      cancelPendingUpdates();
       observer.disconnect();
       element.removeEventListener("wheel", onWheel);
     };
@@ -122,7 +148,7 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
       const next = getGesture(pointers.current);
       if (gesture.current && gesture.current.distance > 0) {
         const old = gesture.current;
-        updateView((previous) => {
+        queueViewUpdate((previous) => {
           const scale = clampScale(previous.scale * next.distance / old.distance);
           const factor = scale / previous.scale;
           const ox = old.cx - rect.width / 2;
@@ -136,7 +162,7 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
       }
       gesture.current = next;
     } else {
-      updateView((previous) => ({
+      queueViewUpdate((previous) => ({
         ...previous,
         x: previous.x + point.x - previousPoint.x,
         y: previous.y + point.y - previousPoint.y,
@@ -156,22 +182,26 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
   }
 
   function resetView() {
+    cancelPendingUpdates();
     updateView(fitBoard(viewportSize.current));
   }
 
   function pointerCancel() {
+    flushPendingUpdates();
     pointers.current.clear();
     gesture.current = null;
     drag.current = null;
   }
 
   function focusEvent(event: Pick<Event, "col" | "row">) {
+    cancelPendingUpdates();
     const scale = 1.05;
     const position = toBoardPixels(event);
     updateView({ scale, x: -position.x * scale, y: -position.y * scale });
   }
 
   function zoom(factor: number) {
+    flushPendingUpdates();
     updateView((previous) => ({ ...previous, scale: clampScale(previous.scale * factor) }));
   }
 
@@ -190,6 +220,7 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
       resetView();
     }
 
+    flushPendingUpdates();
     const step = PAN_STEPS[e.key];
     if (step) {
       e.preventDefault();
