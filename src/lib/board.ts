@@ -8,7 +8,7 @@ export const BOARD_WIDTH = 2100;
 export const BOARD_HEIGHT = 2300;
 export const MAX_SCALE = 2;
 export const INITIAL_SCALE = 0.1;
-const MOBILE_INITIAL_SCALE = 0.85;
+const MOBILE_INITIAL_SCALE = 0.55;
 const MOBILE_BREAKPOINT = 600;
 const VIEW_PADDING = 24;
 
@@ -38,16 +38,17 @@ export function fitBoard(size: ViewportSize): BoardView {
 export function initialBoardView(size: ViewportSize, spots: readonly Spot[] = []): BoardView {
   const mobile = size.width <= MOBILE_BREAKPOINT;
   const scale = Math.max(fitScale(size), mobile ? MOBILE_INITIAL_SCALE : INITIAL_SCALE);
-  // Focus an occupied slot nearest the middle of the occupied area, so sparse
-  // boards still open on a poster rather than empty space between posters.
+  // Center the occupied area, while avoiding an empty view on very sparse boards.
   const points = mobile ? spots.map(toBoardPixels) : [];
   const center = points.length ? {
     x: (Math.min(...points.map((point) => point.x)) + Math.max(...points.map((point) => point.x))) / 2,
     y: (Math.min(...points.map((point) => point.y)) + Math.max(...points.map((point) => point.y))) / 2,
   } : { x: 0, y: 0 };
-  const focus = points.reduce((nearest, point) =>
-    Math.hypot(point.x - center.x, point.y - center.y) < Math.hypot(nearest.x - center.x, nearest.y - center.y) ? point : nearest,
-    points[0] ?? center);
+  const visibleNearCenter = points.some((point) =>
+    Math.abs(point.x - center.x) * scale <= size.width / 2 - 40 &&
+    Math.abs(point.y - center.y) * scale <= size.height / 2 - 56);
+  const focus = visibleNearCenter || !points.length ? center : points.reduce((nearest, point) =>
+    Math.hypot(point.x - center.x, point.y - center.y) < Math.hypot(nearest.x - center.x, nearest.y - center.y) ? point : nearest);
   return constrainView({ x: -focus.x * scale, y: -focus.y * scale, scale }, size);
 }
 
