@@ -15,8 +15,10 @@ import { useBoardNavigation } from "@/hooks/use-board-navigation";
 import { useNewPosters } from "@/hooks/use-new-posters";
 import type { Event, EventSubmissionDraft } from "@/lib/events";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { createEventHistory } from "@/lib/event-history";
 
 export function Lokalbord() {
+  const eventHistory = useRef<ReturnType<typeof createEventHistory> | null>(null);
   const [selected, setSelected] = useState<Event | null>(null);
   const [eventUnavailable, setEventUnavailable] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
@@ -73,19 +75,15 @@ export function Lokalbord() {
   }
 
   function openEvent(event: Event) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("event", event.id);
-
-    window.history.pushState(null, "", url);
+    eventHistory.current ??= createEventHistory(window);
+    if (!eventHistory.current.open(event.id)) return;
     setEventUnavailable(false);
     setSelected(event);
   }
 
   function closeEvent() {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("event");
-
-    window.history.pushState(null, "", url);
+    eventHistory.current ??= createEventHistory(window);
+    if (!eventHistory.current.close()) return;
     setEventUnavailable(false);
     setSelected(null);
   }
@@ -100,9 +98,14 @@ export function Lokalbord() {
       setEventUnavailable(eventId !== null && !isLoading && !loadError && !event);
     }
 
+    function handlePopState() {
+      eventHistory.current?.onPopState();
+      syncSelectedEvent();
+    }
+
     syncSelectedEvent();
-    window.addEventListener("popstate", syncSelectedEvent);
-    return () => window.removeEventListener("popstate", syncSelectedEvent);
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, [activeEvents, isLoading, loadError]);
 
 
