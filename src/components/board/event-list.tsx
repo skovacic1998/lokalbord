@@ -17,6 +17,7 @@ export function EventList({ events, now, onSelect, isLoading, loadError, visible
         <div className={styles.filters} role="group" aria-label="Filtriraj događaje">
           {filters.map((item) => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
         </div>
+        <div className={styles.results}>
         {isLoading ? <p role="status">Učitavam događaje…</p> : loadError ? <div role="alert"><p>Događaji trenutačno nisu dostupni.</p><button className={styles.retry} type="button" onClick={onRetry}>Pokušaj ponovno</button></div> : filtered.length === 0 ? <p role="status">Nema događaja za odabrano razdoblje.</p> : (
           <ul className={styles.cards}>
             {filtered.map((event) => <li key={event.id}>
@@ -27,6 +28,7 @@ export function EventList({ events, now, onSelect, isLoading, loadError, visible
             </li>)}
           </ul>
         )}
+        </div>
       </div>
     </main>
   );
