@@ -1,6 +1,7 @@
 import type { BoardNavigation } from "@/hooks/use-board-navigation";
 import type { Event } from "@/lib/events";
 import { BoardPoster } from "./board-poster";
+import styles from "./board-controls.module.css";
 
 type BoardViewportProps = {
   events: Event[];
@@ -14,7 +15,7 @@ type BoardViewportProps = {
 };
 
 export function BoardViewport({ events, newPosterIds, now, navigation, onSelect, onAdd, isLoading, loadError }: BoardViewportProps) {
-  const { view, ready, viewportRef, pointerDown, pointerMove, pointerUp, pointerCancel, keyDown } = navigation;
+  const { view, ready, viewportRef, pointerDown, pointerMove, pointerUp, pointerCancel, keyDown, zoom, resetView } = navigation;
 
   return (
     <main
@@ -45,6 +46,12 @@ export function BoardViewport({ events, newPosterIds, now, navigation, onSelect,
             onSelect={onSelect}
           />
         ))}
+      </div>
+      <p className={styles.hint}>Povuci za pomicanje · približi prstima za zumiranje</p>
+      <div className={styles.controls} role="group" aria-label="Kontrole panoa" onPointerDown={(event) => event.stopPropagation()}>
+        <button type="button" aria-label="Povećaj pano" onClick={() => zoom(1.3)}>+</button>
+        <button type="button" aria-label="Smanji pano" onClick={() => zoom(1 / 1.3)}>−</button>
+        <button type="button" aria-label="Prikaži cijeli pano" onClick={resetView}>⌂</button>
       </div>
       {isLoading && (
         <div className="board-loading" role="status" aria-label="Učitavam događaje">

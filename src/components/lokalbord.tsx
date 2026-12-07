@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { canCaptureAnalytics, captureAnalytics, subscribeAnalytics } from "@/lib/analytics";
+import { EventList } from "@/components/board/event-list";
+import listStyles from "@/components/board/event-list.module.css";
 import { BoardViewport } from "@/components/board/board-viewport";
 import { EventDetailsDialog } from "@/components/board/event-details-dialog";
 import { Modal } from "@/components/board/modal";
 import { SubmitEventDialog } from "@/components/board/submit-event-dialog";
-import { DemoPrompt } from "@/components/board/demo-prompt";
 import { MissingEventPrompt } from "@/components/board/missing-event-prompt";
 import { useBoardEvents } from "@/hooks/use-board-events";
 import { useBoardNavigation } from "@/hooks/use-board-navigation";
@@ -17,6 +18,7 @@ import type { Event, EventSubmissionDraft } from "@/lib/events";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Lokalbord() {
+  const [listVisible, setListVisible] = useState(false);
   const [selected, setSelected] = useState<Event | null>(null);
   const [eventUnavailable, setEventUnavailable] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
@@ -28,9 +30,9 @@ export function Lokalbord() {
     if (event) {
       openEvent(event);
     }
-  });
-  const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
-  const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh);
+  }, activeEvents, isLoading, loadError);
+  const boardVisible = !listVisible && navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
+  const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh, listVisible && !isLoading && !loadError);
 
   const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
   const trackedPoster = useRef<string | null>(null);
@@ -112,7 +114,7 @@ export function Lokalbord() {
         <div className="wall-brand">
           <button
             type="button"
-            onClick={navigation.resetView}
+            onClick={() => { setListVisible(false); navigation.resetView(); }}
             aria-label="Lokalbord — prikaži cijeli pano"
           >
             LOKALBORD
@@ -126,6 +128,7 @@ export function Lokalbord() {
           </button>
         </div>
       </header>
+      <div aria-hidden={listVisible} inert={listVisible} style={{ visibility: listVisible ? "hidden" : "visible" }}>
       <BoardViewport
         events={activeEvents}
         newPosterIds={newPosterIds}
@@ -136,8 +139,13 @@ export function Lokalbord() {
         isLoading={isLoading}
         loadError={loadError}
       />
+      </div>
+      <EventList events={activeEvents} now={now} onSelect={openEvent} isLoading={isLoading} loadError={loadError} visible={listVisible} onRetry={refresh} />
+      <div className={listStyles.switcher} role="group" aria-label="Prikaz događaja">
+        <button type="button" aria-pressed={!listVisible} onClick={() => setListVisible(false)}>Pano</button>
+        <button type="button" aria-pressed={listVisible} onClick={() => setListVisible(true)}>Popis</button>
+      </div>
       <MissingEventPrompt />
-      <DemoPrompt boardVisible={boardVisible} />
       <nav className="board-footer" aria-label="Informacije o Lokalbordu">
         <Link className="board-news-link" href="/novosti">Što je novo?</Link>
         <Link href="/kako-koristiti">Kako koristiti</Link>
