@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/with-timeout";
 import { formatDate } from "@/lib/format-date";
 import { type Category, type Event, type EventSubmissionDraft } from "@/lib/events";
 
@@ -68,13 +69,15 @@ function toEvent(event: CurrentEventDto, index: number): Event {
 }
 
 export async function getCurrentEvents(signal?: AbortSignal): Promise<Event[]> {
-  const response = await fetch(eventsEndpoint, { signal });
-  if (!response.ok) throw new Error(`Dohvaćanje događaja nije uspjelo (${response.status}).`);
+  return withTimeout(async (requestSignal) => {
+    const response = await fetch(eventsEndpoint, { signal: requestSignal });
+    if (!response.ok) throw new Error(`Dohvaćanje događaja nije uspjelo (${response.status}).`);
 
-  const data: unknown = await response.json();
-  if (!Array.isArray(data)) throw new Error("Poslužitelj je vratio neispravan popis događaja.");
+    const data: unknown = await response.json();
+    if (!Array.isArray(data)) throw new Error("Poslužitelj je vratio neispravan popis događaja.");
 
-  return data.map((event, index) => toEvent(event as CurrentEventDto, index));
+    return data.map((event, index) => toEvent(event as CurrentEventDto, index));
+  }, signal);
 }
 
 type SubmissionResponse = {

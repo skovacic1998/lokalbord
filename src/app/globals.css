@@ -1004,3 +1004,26 @@ h4 {
 @media (max-width: 600px) {
   .demo-prompt { top: 58px; left: 16px; }
 }
+
+.refresh-notice {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 10px 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 5px #00000014;
+  font-size: 12px;
+}
+.refresh-notice button {
+  border: 1px solid var(--text);
+  padding: 6px 8px;
+  background: var(--button-bg);
+  color: var(--button-text);
+  white-space: nowrap;
+}

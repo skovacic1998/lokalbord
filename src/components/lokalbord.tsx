@@ -20,7 +20,7 @@ export function Lokalbord() {
   const [selected, setSelected] = useState<Event | null>(null);
   const [eventUnavailable, setEventUnavailable] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
-  const { activeEvents, now, submitEvent, notice, isLoading, loadError, refresh } =
+  const { activeEvents, now, submitEvent, notice, isLoading, loadError, isRefreshing, refreshError, refresh } =
     useBoardEvents();
   const navigation = useBoardNavigation((id) => {
     const event = activeEvents.find((event) => event.id === id);
@@ -30,7 +30,7 @@ export function Lokalbord() {
     }
   });
   const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
-  const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh);
+  const newPosterIds = useNewPosters(activeEvents, boardVisible && !isRefreshing && !refreshError, refresh);
 
   const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
   const trackedPoster = useRef<string | null>(null);
@@ -135,6 +135,7 @@ export function Lokalbord() {
         onAdd={() => setSubmitOpen(true)}
         isLoading={isLoading}
         loadError={loadError}
+        onRetry={refresh}
       />
       <MissingEventPrompt />
       <DemoPrompt boardVisible={boardVisible} />
@@ -158,6 +159,12 @@ export function Lokalbord() {
         onClose={() => setSubmitOpen(false)}
         onSubmit={handleSubmit}
       />
+      {refreshError && (
+        <div className="refresh-notice" role="status">
+          <span>Osvježavanje nije uspjelo.</span>
+          <button type="button" onClick={refresh}>Pokušaj ponovno</button>
+        </div>
+      )}
       {notice && (
         <div className="toast">
           <Check size={19} /> {notice}
