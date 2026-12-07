@@ -1,0 +1,53 @@
+.controls {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: default;
+}
+
+.controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--page-overlay);
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.controls button:hover {
+  background: var(--surface);
+}
+
+.hint {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .hint {
+    position: absolute;
+    top: 76px;
+    left: 16px;
+    display: block;
+    margin: 0;
+    padding: 4px 6px;
+    background: var(--page-overlay);
+    color: var(--muted);
+    font: 11px monospace;
+    pointer-events: none;
+  }
+}
+
+@media (max-height: 500px) {
+  .controls {
+    top: 108px;
+    right: 16px;
+    transform: none;
+    flex-direction: row;
+  }
+}

@@ -8,6 +8,8 @@ export const BOARD_WIDTH = 2100;
 export const BOARD_HEIGHT = 2300;
 export const MAX_SCALE = 2;
 export const INITIAL_SCALE = 0.1;
+const MOBILE_INITIAL_SCALE = 0.55;
+const MOBILE_BREAKPOINT = 600;
 const VIEW_PADDING = 24;
 
 export type BoardView = { x: number; y: number; scale: number };
@@ -33,8 +35,20 @@ export function fitBoard(size: ViewportSize): BoardView {
   return { x: 0, y: 0, scale: fitScale(size) };
 }
 
-export function initialBoardView(size: ViewportSize): BoardView {
-  return constrainView({ x: 0, y: 0, scale: Math.max(fitScale(size), INITIAL_SCALE) }, size);
+export function initialBoardView(size: ViewportSize, spots: readonly Spot[] = []): BoardView {
+  const mobile = size.width <= MOBILE_BREAKPOINT;
+  const scale = Math.max(fitScale(size), mobile ? MOBILE_INITIAL_SCALE : INITIAL_SCALE);
+  // Focus an occupied slot nearest the middle of the occupied area, so sparse
+  // boards still open on a poster rather than empty space between posters.
+  const points = mobile ? spots.map(toBoardPixels) : [];
+  const center = points.length ? {
+    x: (Math.min(...points.map((point) => point.x)) + Math.max(...points.map((point) => point.x))) / 2,
+    y: (Math.min(...points.map((point) => point.y)) + Math.max(...points.map((point) => point.y))) / 2,
+  } : { x: 0, y: 0 };
+  const focus = points.reduce((nearest, point) =>
+    Math.hypot(point.x - center.x, point.y - center.y) < Math.hypot(nearest.x - center.x, nearest.y - center.y) ? point : nearest,
+    points[0] ?? center);
+  return constrainView({ x: -focus.x * scale, y: -focus.y * scale, scale }, size);
 }
 
 export function constrainView(view: BoardView, size: ViewportSize): BoardView {

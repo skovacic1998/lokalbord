@@ -28,7 +28,7 @@ export function Lokalbord() {
     if (event) {
       openEvent(event);
     }
-  });
+  }, activeEvents, isLoading);
   const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
   const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh);
 
