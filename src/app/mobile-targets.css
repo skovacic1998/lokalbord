@@ -6,17 +6,9 @@
   .wall-actions {
     gap: 8px;
   }
-  .demo-prompt {
-    top: 82px;
-  }
-  .demo-prompt-close,
   .modal-close {
     width: 44px;
     height: 44px;
-  }
-  .demo-prompt-close {
-    top: 4px;
-    right: 4px;
   }
   .detail-modal,
   .submit-modal {
@@ -24,8 +16,7 @@
   }
   .detail-share,
   .detail-back,
-  .info-back,
-  .demo-prompt a {
+  .info-back {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

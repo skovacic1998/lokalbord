@@ -10,7 +10,6 @@ import { NavigableBoard } from "@/components/board/navigable-board";
 import { EventDetailsDialog } from "@/components/board/event-details-dialog";
 import { Modal } from "@/components/board/modal";
 import { SubmitEventDialog } from "@/components/board/submit-event-dialog";
-import { DemoPrompt } from "@/components/board/demo-prompt";
 import { MissingEventPrompt } from "@/components/board/missing-event-prompt";
 import { useBoardEvents } from "@/hooks/use-board-events";
 import { useNewPosters } from "@/hooks/use-new-posters";
@@ -162,7 +161,6 @@ export function Lokalbord() {
         Nedostaje neki događaj? <span aria-hidden="true">↗</span>
       </button>
       <MissingEventPrompt open={missingOpen} onClose={() => setMissingOpen(false)} />
-      <DemoPrompt boardVisible={boardVisible} />
       <nav className="board-footer desktop-board-footer" aria-label="Informacije o Lokalbordu">
         <Link className="board-news-link" href="/novosti">Što je novo?</Link>
         <Link href="/kako-koristiti">Kako koristiti</Link>

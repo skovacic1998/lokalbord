@@ -41,10 +41,3 @@
   .list { top: 160px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 128px); }
   :global(body:has(.mobile-board-menu)) .list { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px); }
 }
-
-/* Keep the onboarding card below the view switcher. */
-.switcher ~ :global(.demo-prompt) { top: 132px; }
-
-@media (max-width: 600px) {
-  .switcher ~ :global(.demo-prompt) { top: 210px; }
-}
