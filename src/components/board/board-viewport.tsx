@@ -11,9 +11,10 @@ type BoardViewportProps = {
   onAdd: () => void;
   isLoading: boolean;
   loadError: boolean;
+  onRetry: () => void;
 };
 
-export function BoardViewport({ events, newPosterIds, now, navigation, onSelect, onAdd, isLoading, loadError }: BoardViewportProps) {
+export function BoardViewport({ events, newPosterIds, now, navigation, onSelect, onAdd, isLoading, loadError, onRetry }: BoardViewportProps) {
   const { view, ready, viewportRef, pointerDown, pointerMove, pointerUp, pointerCancel, keyDown } = navigation;
 
   return (
@@ -58,6 +59,7 @@ export function BoardViewport({ events, newPosterIds, now, navigation, onSelect,
       {!isLoading && loadError && (
         <div className="empty-board" role="alert">
           <p>Događaji trenutačno nisu dostupni.</p>
+          <button type="button" onPointerDown={(event) => event.stopPropagation()} onClick={onRetry}>Pokušaj ponovno</button>
         </div>
       )}
       {!isLoading && !loadError && events.length === 0 && (
