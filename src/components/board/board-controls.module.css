@@ -50,9 +50,9 @@
 @media (max-height: 500px) {
   .hint { display: none; }
   .controls {
-    top: 108px;
-    right: 16px;
-    transform: none;
-    flex-direction: row;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    flex-direction: column;
   }
 }

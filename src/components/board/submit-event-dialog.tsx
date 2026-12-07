@@ -208,6 +208,8 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImageChange} />
         </label>
         {formError && <p className="form-error" role="alert">{formError}</p>}
+        {pending && <p>Prijedlog je poslan na pregled bez plakata. Možete ponovno poslati plakat ili započeti novi prijedlog.</p>}
+        {pending && <button type="button" disabled={isSubmitting} onClick={() => { setPending(null); setImageFile(null); setStartsAt(""); setEndsAt(""); setFormError(""); }}>Započni novi prijedlog</button>}
         <p className="form-legal">
           Podatke koristimo za pregled prijedloga i kontakt u vezi s događajem. Više u{" "}
           <Link href="/politika-privatnosti">politici privatnosti</Link> i{" "}

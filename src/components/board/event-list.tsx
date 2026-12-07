@@ -22,7 +22,7 @@ export function EventList({ events, now, onSelect, isLoading, loadError, visible
           <ul className={styles.cards}>
             {filtered.map((event) => <li key={event.id}>
               <button type="button" className={styles.card} onClick={() => onSelect(event)}>
-                {(event.previewImage || event.image) && <img src={event.previewImage || event.image} alt="" loading="lazy" />}
+                {event.previewImage && <img src={event.previewImage} alt="" loading="lazy" />}
                 <span><strong>{event.title}</strong><span>{event.dateLabel}</span><span>{event.venue}</span></span>
               </button>
             </li>)}

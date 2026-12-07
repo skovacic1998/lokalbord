@@ -20,7 +20,7 @@ export function NavigableBoard({ resetBoard, onReady, ...props }: Props) {
   const navigation = useBoardNavigation((id) => {
     const event = props.events.find((item) => item.id === id);
     if (event) props.onSelect(event);
-  }, props.events, props.isLoading);
+  }, props.events, props.isLoading, props.loadError);
   resetBoard.current = navigation.resetView;
   useEffect(() => onReady(navigation.ready), [navigation.ready, onReady]);
   return <BoardViewport {...props} navigation={navigation} />;

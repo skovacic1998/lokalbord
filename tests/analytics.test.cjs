@@ -81,3 +81,17 @@ test('initialization failure opts out and a later grant retries', async () => {
   await flush();
   assert.equal(a.canCaptureAnalytics(), true);
 });
+
+test('consented events and logs wait for initialization and are cleared on withdrawal', async () => {
+  const { analytics: a, sdk, calls, pending, flush } = setup();
+  a.setPostHogConsent(true);
+  a.captureAnalytics('queued');
+  a.logAnalytics('info', 'queued log');
+  pending[0].resolve({ default: sdk });
+  await flush();
+  assert.ok(calls.includes('queued'));
+  assert.ok(calls.includes('info'));
+  a.setPostHogConsent(false);
+  a.captureAnalytics('without consent');
+  assert.ok(!calls.includes('without consent'));
+});

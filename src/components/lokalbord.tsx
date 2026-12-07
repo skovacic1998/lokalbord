@@ -38,7 +38,7 @@ export function Lokalbord() {
   const resetBoard = useRef<() => void>(() => {});
   const [boardReady, setBoardReady] = useState(false);
   const boardVisible = !listVisible && boardReady && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen && !missingOpen && !menuOpen;
-  const newPosterIds = useNewPosters(activeEvents, boardVisible && !isRefreshing && !refreshError, refresh);
+  const newPosterIds = useNewPosters(activeEvents, boardVisible && !isRefreshing && !refreshError, refresh, listVisible && !isRefreshing && !refreshError);
 
 
   const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
@@ -124,7 +124,7 @@ export function Lokalbord() {
         <div className="wall-brand">
           <button
             type="button"
-            onClick={() => resetBoard.current()}
+            onClick={() => { setListVisible(false); resetBoard.current(); }}
             aria-label="Lokalbord — prikaži cijeli pano"
           >
             LOKALBORD

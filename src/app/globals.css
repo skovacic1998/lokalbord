@@ -1007,7 +1007,7 @@ h4 {
 }
 .refresh-notice {
   position: fixed;
-  top: 76px;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 58px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;

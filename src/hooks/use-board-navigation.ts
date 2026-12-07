@@ -22,14 +22,14 @@ function getGesture(points: Map<number, Point>): Gesture {
   };
 }
 
-export function useBoardNavigation(onPosterSelect: (id: string) => void, events: readonly Pick<Event, "col" | "row">[], isLoading: boolean) {
+export function useBoardNavigation(onPosterSelect: (id: string) => void, events: readonly Pick<Event, "col" | "row">[], isLoading: boolean, loadError: boolean) {
   const [view, setView] = useState<BoardView>({ x: 0, y: 0, scale: 1 });
   const [ready, setReady] = useState(false);
   const viewportRef = useRef<HTMLElement>(null);
   const viewportSize = useRef<ViewportSize>({ width: 0, height: 0 });
   const initialized = useRef(false);
-  const initialData = useRef({ events, isLoading });
-  initialData.current = { events, isLoading };
+  const initialData = useRef({ events, isLoading, loadError });
+  initialData.current = { events, isLoading, loadError };
   const pendingUpdates = useRef<Array<(view: BoardView) => BoardView>>([]);
   const animationFrame = useRef<number | null>(null);
 
@@ -99,7 +99,7 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void, events:
       if (!size.width || !size.height) return;
       viewportSize.current = size;
       if (!initialized.current) {
-        if (size.width <= 600 && initialData.current.isLoading) return;
+        if (initialData.current.isLoading || initialData.current.loadError) return;
         initialized.current = true;
         setView(initialBoardView(size, initialData.current.events));
         setReady(true);
@@ -120,11 +120,11 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void, events:
 
   useEffect(() => {
     const size = viewportSize.current;
-    if (initialized.current || isLoading || !size.width || !size.height) return;
+    if (initialized.current || isLoading || loadError || !size.width || !size.height) return;
     initialized.current = true;
     setView(initialBoardView(size, events));
     setReady(true);
-  }, [events, isLoading]);
+  }, [events, isLoading, loadError]);
 
   function pointerDown(e: PointerEvent<HTMLElement>) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
