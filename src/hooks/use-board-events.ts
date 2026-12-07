@@ -54,14 +54,13 @@ export function useBoardEvents() {
     [events, now],
   );
 
-  async function submitEvent(draft: EventSubmissionDraft, imageFile: File | null) {
-    const result = await sendEventSubmission(draft, imageFile);
+  async function submitEvent(draft: EventSubmissionDraft, imageFile: File | null, submissionId?: string) {
+    const result = await sendEventSubmission(draft, imageFile, submissionId);
     posthogLog.info("event_submission_request_completed", {
       poster_uploaded: result.posterUploaded,
     });
-    setNotice(result.posterUploaded
-      ? "Prijedlog je poslan na pregled. Nakon odobrenja pojavit će se na panou."
-      : "Prijedlog je poslan na pregled, ali plakat nije učitan.");
+    if (!result.posterUploaded) return result;
+    setNotice("Prijedlog je poslan na pregled. Nakon odobrenja pojavit će se na panou.");
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(null), 6500);
     return result;
