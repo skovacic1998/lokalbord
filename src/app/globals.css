@@ -974,3 +974,34 @@ h4 {
   background: #222;
 }
 .demo-video-note { margin-top: 12px !important; color: var(--muted); font-size: 13px; }
+
+.mobile-board-menu { display: none; }
+@media (max-width: 600px) {
+  .desktop-board-footer, .desktop-missing-event { display: none; }
+  body:has(.mobile-board-menu) > .cookie-settings { display: none; }
+  .mobile-board-menu {
+    display: block;
+    position: fixed;
+    right: 12px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 15;
+    background: var(--surface);
+    color: var(--text);
+    font: 12px monospace;
+    box-shadow: 0 2px 12px #0003;
+  }
+  .mobile-board-menu summary { cursor: pointer; padding: 12px; min-height: 44px; }
+  .mobile-board-menu nav { display: flex; flex-direction: column; max-height: calc(100dvh - 100px); overflow-y: auto; padding: 0 12px 12px; }
+  .mobile-board-menu nav > a, .mobile-board-menu nav > button {
+    position: static;
+    display: block;
+    padding: 9px 0;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+  }
+}
