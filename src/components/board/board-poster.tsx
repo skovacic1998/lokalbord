@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { memo, useState, type CSSProperties } from "react";
 import { toBoardPixels } from "@/lib/board";
 import { isEventToday, type Event } from "@/lib/events";
 import { Poster } from "./poster";
@@ -17,7 +17,7 @@ function posterTilt(id: string) {
   return `${((hash >>> 0) % 181 - 90) / 100}deg`;
 }
 
-export function BoardPoster({ event, isNew, now, scale, onSelect }: BoardPosterProps) {
+export const BoardPoster = memo(function BoardPoster({ event, isNew, now, scale, onSelect }: BoardPosterProps) {
   const [size, setSize] = useState({ width: 160, height: 224 });
   const tonight = isEventToday(event, now);
   const badgeCount = Number(isNew) + Number(tonight);
@@ -63,4 +63,4 @@ export function BoardPoster({ event, isNew, now, scale, onSelect }: BoardPosterP
       </div>
     </div>
   );
-}
+});

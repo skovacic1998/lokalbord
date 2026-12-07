@@ -4,14 +4,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { canCaptureAnalytics, captureAnalytics, subscribeAnalytics } from "@/lib/analytics";
-import { BoardViewport } from "@/components/board/board-viewport";
+import { NavigableBoard } from "@/components/board/navigable-board";
 import { EventDetailsDialog } from "@/components/board/event-details-dialog";
 import { Modal } from "@/components/board/modal";
 import { SubmitEventDialog } from "@/components/board/submit-event-dialog";
 import { DemoPrompt } from "@/components/board/demo-prompt";
 import { MissingEventPrompt } from "@/components/board/missing-event-prompt";
 import { useBoardEvents } from "@/hooks/use-board-events";
-import { useBoardNavigation } from "@/hooks/use-board-navigation";
 import { useNewPosters } from "@/hooks/use-new-posters";
 import type { Event, EventSubmissionDraft } from "@/lib/events";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -22,14 +21,9 @@ export function Lokalbord() {
   const [submitOpen, setSubmitOpen] = useState(false);
   const { activeEvents, now, submitEvent, notice, isLoading, loadError, refresh } =
     useBoardEvents();
-  const navigation = useBoardNavigation((id) => {
-    const event = activeEvents.find((event) => event.id === id);
-
-    if (event) {
-      openEvent(event);
-    }
-  });
-  const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
+  const resetBoard = useRef<() => void>(() => {});
+  const [boardReady, setBoardReady] = useState(false);
+  const boardVisible = boardReady && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
   const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh);
 
   const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
@@ -112,7 +106,7 @@ export function Lokalbord() {
         <div className="wall-brand">
           <button
             type="button"
-            onClick={navigation.resetView}
+            onClick={() => resetBoard.current()}
             aria-label="Lokalbord — prikaži cijeli pano"
           >
             LOKALBORD
@@ -126,11 +120,12 @@ export function Lokalbord() {
           </button>
         </div>
       </header>
-      <BoardViewport
+      <NavigableBoard
         events={activeEvents}
         newPosterIds={newPosterIds}
         now={now}
-        navigation={navigation}
+        resetBoard={resetBoard}
+        onReady={setBoardReady}
         onSelect={openEvent}
         onAdd={() => setSubmitOpen(true)}
         isLoading={isLoading}
