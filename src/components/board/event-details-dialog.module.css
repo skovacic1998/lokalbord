@@ -1,0 +1,53 @@
+@media (max-width: 600px) {
+  .modal {
+    align-items: stretch;
+    gap: 0;
+    padding-top: 32px;
+  }
+
+  .modal :global(.modal-close) {
+    position: sticky;
+    top: 0;
+    right: auto;
+    align-self: flex-end;
+    z-index: 1;
+    margin: -22px -10px 0 0;
+    background: var(--page);
+  }
+
+  .modal :global(.detail-copy) {
+    display: contents;
+  }
+
+  .modal :global(.detail-title-row) {
+    order: 0;
+  }
+
+  .modal :global(.detail-facts) {
+    order: 1;
+    gap: 10px;
+    margin: 4px 0 20px;
+  }
+
+  .modal :global(.detail-poster-column) {
+    order: 2;
+    align-self: center;
+    margin-bottom: 20px;
+  }
+
+  .modal :global(.eyebrow) {
+    order: 3;
+  }
+
+  .modal :global(.detail-copy-status) {
+    order: 4;
+  }
+
+  .modal :global(.detail-copy p) {
+    order: 5;
+  }
+
+  .modal :global(.detail-back) {
+    order: 6;
+  }
+}
