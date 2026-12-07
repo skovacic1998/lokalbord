@@ -93,7 +93,7 @@ export function EventDetailsDialog({
           </div>
         </div>
         <button className="detail-back" type="button" onClick={onClose}>
-          <ArrowLeft size={18} /> Natrag na pano
+          <ArrowLeft size={18} /> Natrag
         </button>
       </div>
     </Modal>
