@@ -37,10 +37,14 @@
 
 .retry { min-height: 44px; padding: 10px 14px; border: 1px solid var(--text); background: var(--surface); color: var(--text); }
 @media (max-width: 600px) {
-  .switcher { top: 66px; }
-  .list { top: 126px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 128px); }
+  .switcher { top: 100px; }
+  .list { top: 160px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 128px); }
   :global(body:has(.mobile-board-menu)) .list { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px); }
 }
 
 /* Keep the onboarding card below the view switcher. */
 .switcher ~ :global(.demo-prompt) { top: 132px; }
+
+@media (max-width: 600px) {
+  .switcher ~ :global(.demo-prompt) { top: 210px; }
+}

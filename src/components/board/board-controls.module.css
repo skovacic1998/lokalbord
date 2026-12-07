@@ -31,7 +31,7 @@
 @media (max-width: 600px) {
   .hint {
     position: absolute;
-    top: 126px;
+    top: 160px;
     left: 50%;
     transform: translateX(-50%);
     width: max-content;
