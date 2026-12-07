@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { canCaptureAnalytics, captureAnalytics, subscribeAnalytics } from "@/lib/analytics";
+import { EventList } from "@/components/board/event-list";
+import listStyles from "@/components/board/event-list.module.css";
 import { BoardViewport } from "@/components/board/board-viewport";
 import { EventDetailsDialog } from "@/components/board/event-details-dialog";
 import { Modal } from "@/components/board/modal";
@@ -17,6 +19,7 @@ import type { Event, EventSubmissionDraft } from "@/lib/events";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Lokalbord() {
+  const [listVisible, setListVisible] = useState(false);
   const [selected, setSelected] = useState<Event | null>(null);
   const [eventUnavailable, setEventUnavailable] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
@@ -29,7 +32,7 @@ export function Lokalbord() {
       openEvent(event);
     }
   });
-  const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
+  const boardVisible = !listVisible && navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
   const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh);
 
   const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
@@ -126,6 +129,7 @@ export function Lokalbord() {
           </button>
         </div>
       </header>
+      <div aria-hidden={listVisible} inert={listVisible} style={{ visibility: listVisible ? "hidden" : "visible" }}>
       <BoardViewport
         events={activeEvents}
         newPosterIds={newPosterIds}
@@ -136,6 +140,12 @@ export function Lokalbord() {
         isLoading={isLoading}
         loadError={loadError}
       />
+      </div>
+      <EventList events={activeEvents} now={now} onSelect={openEvent} isLoading={isLoading} loadError={loadError} visible={listVisible} onRetry={refresh} />
+      <div className={listStyles.switcher} role="group" aria-label="Prikaz događaja">
+        <button type="button" aria-pressed={!listVisible} onClick={() => setListVisible(false)}>Pano</button>
+        <button type="button" aria-pressed={listVisible} onClick={() => setListVisible(true)}>Popis</button>
+      </div>
       <MissingEventPrompt />
       <DemoPrompt boardVisible={boardVisible} />
       <nav className="board-footer" aria-label="Informacije o Lokalbordu">
