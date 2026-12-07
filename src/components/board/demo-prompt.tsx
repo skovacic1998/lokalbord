@@ -1,15 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { isConsentAvailable, subscribeConsentUI } from "@/lib/consent-ui";
 import { X } from "lucide-react";
 
 const storageKey = "lokalbord-demo-dismissed";
 
 export function DemoPrompt({ boardVisible }: { boardVisible: boolean }) {
+  const consentAvailable = useSyncExternalStore(subscribeConsentUI, isConsentAvailable, () => false);
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (!boardVisible || dismissed) return;
+    if (!boardVisible || !consentAvailable || dismissed) return;
 
     try {
       if (localStorage.getItem(storageKey)) return;
@@ -19,7 +21,7 @@ export function DemoPrompt({ boardVisible }: { boardVisible: boolean }) {
 
     const timer = window.setTimeout(() => setVisible(true), 4000);
     return () => window.clearTimeout(timer);
-  }, [boardVisible, dismissed]);
+  }, [boardVisible, consentAvailable, dismissed]);
 
   function dismiss() {
     setVisible(false);
@@ -31,7 +33,7 @@ export function DemoPrompt({ boardVisible }: { boardVisible: boolean }) {
     }
   }
 
-  if (!visible || !boardVisible) return null;
+  if (!visible || !boardVisible || !consentAvailable) return null;
 
   return (
     <aside className="demo-prompt" aria-label="Upoznaj Lokalbord">

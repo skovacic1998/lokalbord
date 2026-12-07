@@ -1,4 +1,6 @@
-import posthog from "posthog-js";
+type PostHog = typeof import("posthog-js").default;
+let posthog: PostHog | null = null;
+let loading: Promise<void> | null = null;
 
 // Ask again because consent now also covers session replay.
 export const analyticsConsentKey = "lokalbord-analytics-consent-v3";
@@ -27,20 +29,41 @@ function notifyConsentChange() {
 export function setPostHogConsent(accepted: boolean) {
   enabled = accepted;
   if (!accepted) {
-    if (initialized) posthog.opt_out_capturing();
+    if (initialized) posthog?.opt_out_capturing();
     notifyConsentChange();
     return;
   }
-  if (initialized) {
+  if (initialized && posthog) {
     if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
     notifyConsentChange();
     return;
   }
   const token = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
   const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
-  if (!token || !host) return;
+  if (!token || !host || loading) return;
 
-  posthog.init(token, {
+  loading = import("posthog-js").then(({ default: sdk }) => {
+    // Consent may have changed while the SDK was downloading.
+    if (!enabled) return;
+    try {
+      initializePostHog(sdk, token, host);
+    } catch (error) {
+      // Initialization may have partially enabled capture before failing.
+      try { sdk.opt_out_capturing(); } catch { /* The SDK did not finish initializing. */ }
+      posthog = null;
+      initialized = false;
+      throw error;
+    }
+  }).catch(() => {
+    // A later consent grant can retry a failed download or initialization.
+  }).finally(() => {
+    loading = null;
+  });
+}
+
+function initializePostHog(sdk: PostHog, token: string, host: string) {
+  posthog = sdk;
+  sdk.init(token, {
     api_host: host,
     defaults: "2026-08-30",
     opt_out_capturing_by_default: true,
@@ -61,17 +84,21 @@ export function setPostHogConsent(accepted: boolean) {
     },
     debug: process.env.NODE_ENV === "development",
   });
+  sdk.opt_in_capturing();
+  sdk.capture("$pageview");
+  sdk.set_config({ capture_pageview: "history_change" });
   initialized = true;
-  posthog.opt_in_capturing();
-  posthog.capture("$pageview");
-  posthog.set_config({ capture_pageview: "history_change" });
   notifyConsentChange();
 }
 
 export function canCaptureAnalytics() {
-  return initialized && enabled && !posthog.has_opted_out_capturing();
+  return initialized && enabled && posthog !== null && !posthog.has_opted_out_capturing();
 }
 
 export function captureAnalytics(event: string, properties?: Record<string, string | number | boolean>) {
-  if (canCaptureAnalytics()) posthog.capture(event, properties);
+  if (canCaptureAnalytics()) posthog?.capture(event, properties);
+}
+
+export function logAnalytics(level: "info" | "warn", message: string, attributes?: Record<string, string | number | boolean>) {
+  if (canCaptureAnalytics()) posthog?.logger[level](message, attributes);
 }

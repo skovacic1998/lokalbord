@@ -9,10 +9,17 @@ export function useBoardEvents() {
   const [notice, setNotice] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [refreshError, setRefreshError] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [request, setRequest] = useState(0);
+  const hasLoaded = useRef(false);
+  const currentRequest = useRef<AbortController | null>(null);
   const refresh = useCallback(() => {
-    setIsLoading(true);
+    currentRequest.current?.abort();
+    if (hasLoaded.current) setIsRefreshing(true);
+    else setIsLoading(true);
     setLoadError(false);
+    setRefreshError(false);
     setRequest((value) => value + 1);
   }, []);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -25,21 +32,30 @@ export function useBoardEvents() {
 
   useEffect(() => {
     const controller = new AbortController();
+    currentRequest.current = controller;
 
     getCurrentEvents(controller.signal)
       .then((loadedEvents) => {
+        if (controller.signal.aborted) return;
+        hasLoaded.current = true;
         setEvents(loadedEvents);
+        setLoadError(false);
+        setRefreshError(false);
         posthogLog.info("event_board_load_completed", {
           event_count: loadedEvents.length,
         });
       })
       .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        setLoadError(true);
+        if (controller.signal.aborted) return;
+        if (hasLoaded.current) setRefreshError(true);
+        else setLoadError(true);
         posthogLog.warn("event_board_load_failed");
       })
       .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+          setIsRefreshing(false);
+        }
       });
 
     return () => controller.abort();
@@ -54,18 +70,17 @@ export function useBoardEvents() {
     [events, now],
   );
 
-  async function submitEvent(draft: EventSubmissionDraft, imageFile: File | null) {
-    const result = await sendEventSubmission(draft, imageFile);
+  async function submitEvent(draft: EventSubmissionDraft, imageFile: File | null, submissionId?: string) {
+    const result = await sendEventSubmission(draft, imageFile, submissionId);
     posthogLog.info("event_submission_request_completed", {
       poster_uploaded: result.posterUploaded,
     });
-    setNotice(result.posterUploaded
-      ? "Prijedlog je poslan na pregled. Nakon odobrenja pojavit će se na panou."
-      : "Prijedlog je poslan na pregled, ali plakat nije učitan.");
+    if (!result.posterUploaded) return result;
+    setNotice("Prijedlog je poslan na pregled. Nakon odobrenja pojavit će se na panou.");
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => setNotice(null), 6500);
     return result;
   }
 
-  return { activeEvents, now, submitEvent, notice, isLoading, loadError, refresh };
+  return { activeEvents, now, submitEvent, notice, isLoading, loadError, isRefreshing, refreshError, refresh };
 }

@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/with-timeout";
 import { formatDate } from "@/lib/format-date";
 import { type Category, type Event, type EventSubmissionDraft } from "@/lib/events";
 
@@ -68,13 +69,15 @@ function toEvent(event: CurrentEventDto, index: number): Event {
 }
 
 export async function getCurrentEvents(signal?: AbortSignal): Promise<Event[]> {
-  const response = await fetch(eventsEndpoint, { signal });
-  if (!response.ok) throw new Error(`Dohvaćanje događaja nije uspjelo (${response.status}).`);
+  return withTimeout(async (requestSignal) => {
+    const response = await fetch(eventsEndpoint, { signal: requestSignal });
+    if (!response.ok) throw new Error(`Dohvaćanje događaja nije uspjelo (${response.status}).`);
 
-  const data: unknown = await response.json();
-  if (!Array.isArray(data)) throw new Error("Poslužitelj je vratio neispravan popis događaja.");
+    const data: unknown = await response.json();
+    if (!Array.isArray(data)) throw new Error("Poslužitelj je vratio neispravan popis događaja.");
 
-  return data.map((event, index) => toEvent(event as CurrentEventDto, index));
+    return data.map((event, index) => toEvent(event as CurrentEventDto, index));
+  }, signal);
 }
 
 type SubmissionResponse = {
@@ -114,35 +117,42 @@ async function errorMessage(response: Response) {
 export async function submitEvent(
   draft: EventSubmissionDraft,
   poster: File | null,
-): Promise<{ posterUploaded: boolean }> {
-  const response = await fetch(apiUrl("/api/events/kutina/submissions"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title: draft.title,
-      startsAt: new Date(draft.startsAt).toISOString(),
-      endsAt: new Date(draft.endsAt).toISOString(),
-      venue: draft.venue,
-      category: categoryCodes[draft.category],
-      description: draft.description || undefined,
-      submitterName: draft.submitterName,
-      submitterLastName: draft.submitterLastName,
-      submitterEmail: draft.submitterEmail,
-    }),
-  });
+  submissionId?: string,
+): Promise<{ submissionId: string; posterUploaded: boolean }> {
+  if (!submissionId) {
+    const response = await fetch(apiUrl("/api/events/kutina/submissions"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: draft.title,
+        startsAt: new Date(draft.startsAt).toISOString(),
+        endsAt: new Date(draft.endsAt).toISOString(),
+        venue: draft.venue,
+        category: categoryCodes[draft.category],
+        description: draft.description || undefined,
+        submitterName: draft.submitterName,
+        submitterLastName: draft.submitterLastName,
+        submitterEmail: draft.submitterEmail,
+      }),
+    });
 
-  if (!response.ok) throw new SubmissionError(await errorMessage(response));
-  const submission = (await response.json()) as SubmissionResponse;
+    if (!response.ok) throw new SubmissionError(await errorMessage(response));
+    const submission = (await response.json()) as SubmissionResponse;
+    submissionId = submission.submissionId;
+  }
 
-  if (!poster) return { posterUploaded: true };
+  if (!poster) return { submissionId, posterUploaded: true };
 
   const formData = new FormData();
   formData.append("file", poster);
-  const posterResponse = await fetch(
-    apiUrl(`/api/event-submissions/${submission.submissionId}/poster`),
-    { method: "POST", body: formData },
-  );
-
-  // The event is already safely pending if the optional poster upload fails.
-  return { posterUploaded: posterResponse.ok };
+  try {
+    const posterResponse = await fetch(
+      apiUrl(`/api/event-submissions/${encodeURIComponent(submissionId)}/poster`),
+      { method: "POST", body: formData },
+    );
+    return { submissionId, posterUploaded: posterResponse.ok };
+  } catch {
+    // The submission already exists even when the upload cannot reach the server.
+    return { submissionId, posterUploaded: false };
+  }
 }

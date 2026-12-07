@@ -17,12 +17,13 @@ function minimumEndTime(startsAt: string) {
 type SubmitEventDialogProps = {
   open: boolean;
   onClose: () => void;
-  onSubmit: (draft: EventSubmissionDraft, imageFile: File | null) => Promise<void>;
+  onSubmit: (draft: EventSubmissionDraft, imageFile: File | null, submissionId?: string) => Promise<{ submissionId: string; posterUploaded: boolean }>;
 };
 
 export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialogProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [formError, setFormError] = useState("");
+  const [pending, setPending] = useState<{ submissionId: string; draft: EventSubmissionDraft } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
@@ -54,6 +55,31 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (isSubmitting) return;
+    if (pending) {
+      if (!imageFile) {
+        setFormError("Odaberite plakat za ponovno slanje.");
+        return;
+      }
+      setIsSubmitting(true);
+      setFormError("");
+      try {
+        const result = await onSubmit(pending.draft, imageFile, pending.submissionId);
+        if (result.posterUploaded) {
+          setPending(null);
+          setImageFile(null);
+          setStartsAt("");
+          setEndsAt("");
+        } else {
+          setFormError("Prijedlog je već poslan na pregled, ali plakat nije učitan. Pokušajte ponovno poslati plakat.");
+        }
+      } catch {
+        setFormError("Prijedlog je već poslan na pregled, ali plakat nije učitan. Pokušajte ponovno poslati plakat.");
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
     const form = new FormData(e.currentTarget);
     const title = String(form.get("title") ?? "").trim();
     const startsAt = String(form.get("startsAt") ?? "");
@@ -86,7 +112,7 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
     setFormError("");
     setIsSubmitting(true);
     try {
-      await onSubmit({
+      const draft: EventSubmissionDraft = {
         title,
         startsAt,
         endsAt,
@@ -96,7 +122,13 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
         submitterName: String(form.get("name") ?? "").trim(),
         submitterLastName: String(form.get("lastName") ?? "").trim(),
         submitterEmail: String(form.get("email") ?? "").trim(),
-      }, imageFile);
+      };
+      const result = await onSubmit(draft, imageFile);
+      if (!result.posterUploaded) {
+        setPending({ submissionId: result.submissionId, draft });
+        setFormError("Prijedlog je već poslan na pregled, ali plakat nije učitan. Pokušajte ponovno poslati plakat.");
+        return;
+      }
       setImageFile(null);
       setStartsAt("");
       setEndsAt("");
@@ -116,6 +148,7 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
         Pošalji prijedlog događaja na pregled. Nakon odobrenja pojavit će se na panou.
       </p>
       <form onSubmit={handleSubmit}>
+        {!pending && <>
         <h4>Osobne informacije</h4>
         <div className="form-row">
           <label>
@@ -166,6 +199,7 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
           Kratki opis
           <textarea name="description" rows={2} maxLength={500} placeholder="Što posjetitelji mogu očekivati?" />
         </label>
+        </>}
         <label className="file-field">
           <span>Plakat (JPG, PNG ili WebP)</span>
           <span className="file-drop">
@@ -180,7 +214,7 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
           <Link href="/uvjeti-koristenja">uvjetima korištenja</Link>.
         </p>
         <button className="primary-button submit-button" type="submit" disabled={isSubmitting}>
-          <Plus size={19} /> {isSubmitting ? "Šaljem…" : "Pošalji na pregled"} <ArrowRight size={18} />
+          <Plus size={19} /> {isSubmitting ? "Šaljem…" : pending ? "Ponovno pošalji plakat" : "Pošalji na pregled"} <ArrowRight size={18} />
         </button>
       </form>
     </Modal>

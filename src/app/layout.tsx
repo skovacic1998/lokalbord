@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./mobile-targets.css";
 import { AnalyticsConsent } from "@/components/analytics-consent";
 
 export const metadata: Metadata = {
