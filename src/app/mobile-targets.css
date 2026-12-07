@@ -1,0 +1,52 @@
+/* Keep the board's compact labels while giving touch controls room to tap. */
+@media (max-width: 600px) {
+  .wall-bar button {
+    min-height: 44px;
+  }
+  .wall-actions {
+    gap: 8px;
+  }
+  .demo-prompt {
+    top: 82px;
+  }
+  .demo-prompt-close,
+  .modal-close {
+    width: 44px;
+    height: 44px;
+  }
+  .demo-prompt-close {
+    top: 4px;
+    right: 4px;
+  }
+  .detail-modal,
+  .submit-modal {
+    padding-top: 54px;
+  }
+  .detail-share,
+  .detail-back,
+  .info-back,
+  .demo-prompt a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .board-footer {
+    gap: 0;
+    padding: 0 8px;
+  }
+  .board-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .board-news-link {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 44px);
+  }
+  .cookie-settings,
+  .missing-event-trigger {
+    min-height: 44px;
+  }
+  .missing-event-trigger {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 140px);
+  }
+}
