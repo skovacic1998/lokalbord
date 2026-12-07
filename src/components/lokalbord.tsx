@@ -62,14 +62,16 @@ export function Lokalbord() {
   async function handleSubmit(
     draft: EventSubmissionDraft,
     imageFile: File | null,
+    submissionId?: string,
   ) {
-    const result = await submitEvent(draft, imageFile);
-    captureAnalytics("event_submission_completed", {
+    const result = await submitEvent(draft, imageFile, submissionId);
+    if (result.posterUploaded) captureAnalytics("event_submission_completed", {
       category: draft.category,
       poster_selected: Boolean(imageFile),
       poster_uploaded: result.posterUploaded,
     });
-    setSubmitOpen(false);
+    if (result.posterUploaded) setSubmitOpen(false);
+    return result;
   }
 
   function openEvent(event: Event) {
