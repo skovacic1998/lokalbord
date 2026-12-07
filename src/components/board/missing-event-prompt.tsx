@@ -1,18 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Copy, Share2 } from "lucide-react";
 import { captureAnalytics } from "@/lib/analytics";
 import { Modal } from "./modal";
 
-export function MissingEventPrompt() {
-  const [open, setOpen] = useState(false);
+export function MissingEventPrompt({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
 
-  function openPrompt() {
+  useEffect(() => {
+    if (!open) return;
     setMessage(`Bok! Naišao/la sam na Lokalbord, online pano za događaje u Kutini. Bilo bi super vidjeti i vaš događaj tamo. Objavljivanje je besplatno, a možete dodati isti plakat koji već imate. 😊\n\n${window.location.origin}/`);
     setStatus("");
-    setOpen(true);
-  }
+  }, [open]);
 
   async function copyMessage() {
     try {
@@ -36,11 +35,8 @@ export function MissingEventPrompt() {
 
   return (
     <>
-      <button className="missing-event-trigger" type="button" onClick={openPrompt}>
-        Nedostaje neki događaj? <span aria-hidden="true">↗</span>
-      </button>
       {open && (
-        <Modal className="submit-modal missing-event-modal" titleId="missing-event-title" onClose={() => setOpen(false)}>
+        <Modal className="submit-modal missing-event-modal" titleId="missing-event-title" onClose={onClose}>
           <h2 id="missing-event-title">Nedostaje neki događaj?</h2>
           <p className="form-intro">Znaš za događaj kojeg nema na panou? Pošalji organizatoru poruku i pozovi ga da doda svoj plakat.</p>
           <label htmlFor="organiser-message">Poruka za organizatora</label>

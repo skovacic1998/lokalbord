@@ -26,7 +26,7 @@ function readVisit(): BoardVisit | null {
   return null;
 }
 
-export function useNewPosters(events: Event[], boardVisible: boolean, refresh: () => void) {
+export function useNewPosters(events: Event[], boardVisible: boolean, refresh: () => void, listVisible = false) {
   const [newIds, setNewIds] = useState<ReadonlySet<string>>(() => new Set());
   const lastActivity = useRef<number | null>(null);
 
@@ -48,7 +48,7 @@ export function useNewPosters(events: Event[], boardVisible: boolean, refresh: (
   });
 
   useEffect(() => {
-    if (!boardVisible) return;
+    if (!boardVisible && !listVisible) return;
     let lastWrite = 0;
     function onActivity() {
       if (document.hidden || new URLSearchParams(window.location.search).has("event")) return;
@@ -60,7 +60,7 @@ export function useNewPosters(events: Event[], boardVisible: boolean, refresh: (
         refresh();
         return;
       }
-      if (now - lastWrite >= 1000) {
+      if (boardVisible && now - lastWrite >= 1000) {
         recordVisit();
         lastWrite = now;
       }
@@ -78,7 +78,7 @@ export function useNewPosters(events: Event[], boardVisible: boolean, refresh: (
       window.removeEventListener("keydown", onActivity);
       window.removeEventListener("wheel", onActivity);
     };
-  }, [boardVisible, refresh]);
+  }, [boardVisible, listVisible, refresh]);
 
   return newIds;
 }

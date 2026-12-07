@@ -22,11 +22,14 @@ function getGesture(points: Map<number, Point>): Gesture {
   };
 }
 
-export function useBoardNavigation(onPosterSelect: (id: string) => void) {
+export function useBoardNavigation(onPosterSelect: (id: string) => void, events: readonly Pick<Event, "col" | "row">[], isLoading: boolean, loadError: boolean) {
   const [view, setView] = useState<BoardView>({ x: 0, y: 0, scale: 1 });
   const [ready, setReady] = useState(false);
   const viewportRef = useRef<HTMLElement>(null);
   const viewportSize = useRef<ViewportSize>({ width: 0, height: 0 });
+  const initialized = useRef(false);
+  const initialData = useRef({ events, isLoading, loadError });
+  initialData.current = { events, isLoading, loadError };
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture | null>(null);
   const drag = useRef<Drag | null>(null);
@@ -64,20 +67,21 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
       });
     }
 
-    let initialized = false;
     const observer = new ResizeObserver(([entry]) => {
       const previousSize = viewportSize.current;
       const size = { width: entry.contentRect.width, height: entry.contentRect.height };
       if (!size.width || !size.height) return;
-      const first = !initialized;
-      initialized = true;
       viewportSize.current = size;
-      setView((previous) => first
-        ? initialBoardView(size)
-        : Math.abs(previous.scale - fitScale(previousSize)) < 0.0001
-          ? fitBoard(size)
+      if (!initialized.current) {
+        if (initialData.current.isLoading || initialData.current.loadError) return;
+        initialized.current = true;
+        setView(initialBoardView(size, initialData.current.events));
+        setReady(true);
+        return;
+      }
+      setView((previous) => Math.abs(previous.scale - fitScale(previousSize)) < 0.0001
+        ? fitBoard(size)
         : constrainView(previous, size));
-      setReady(true);
     });
     observer.observe(element);
     element.addEventListener("wheel", onWheel, { passive: false });
@@ -86,6 +90,14 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
       element.removeEventListener("wheel", onWheel);
     };
   }, []);
+
+  useEffect(() => {
+    const size = viewportSize.current;
+    if (initialized.current || isLoading || loadError || !size.width || !size.height) return;
+    initialized.current = true;
+    setView(initialBoardView(size, events));
+    setReady(true);
+  }, [events, isLoading, loadError]);
 
   function pointerDown(e: PointerEvent<HTMLElement>) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -172,7 +184,11 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
   }
 
   function zoom(factor: number) {
-    updateView((previous) => ({ ...previous, scale: clampScale(previous.scale * factor) }));
+    updateView((previous) => {
+      const scale = clampScale(previous.scale * factor);
+      const ratio = scale / previous.scale;
+      return { scale, x: previous.x * ratio, y: previous.y * ratio };
+    });
   }
 
   function keyDown(e: KeyboardEvent<HTMLElement>) {
@@ -202,6 +218,7 @@ export function useBoardNavigation(onPosterSelect: (id: string) => void) {
     ready,
     viewportRef,
     resetView,
+    zoom,
     focusEvent,
     pointerDown,
     pointerMove,

@@ -8,6 +8,8 @@ export const BOARD_WIDTH = 2100;
 export const BOARD_HEIGHT = 2300;
 export const MAX_SCALE = 2;
 export const INITIAL_SCALE = 0.1;
+const MOBILE_INITIAL_SCALE = 0.55;
+const MOBILE_BREAKPOINT = 600;
 const VIEW_PADDING = 24;
 
 export type BoardView = { x: number; y: number; scale: number };
@@ -33,8 +35,25 @@ export function fitBoard(size: ViewportSize): BoardView {
   return { x: 0, y: 0, scale: fitScale(size) };
 }
 
-export function initialBoardView(size: ViewportSize): BoardView {
-  return constrainView({ x: 0, y: 0, scale: Math.max(fitScale(size), INITIAL_SCALE) }, size);
+export function initialBoardView(size: ViewportSize, spots: readonly Spot[] = []): BoardView {
+  const mobile = size.width <= MOBILE_BREAKPOINT;
+  if (!mobile || !spots.length) {
+    return constrainView({ x: 0, y: 0, scale: Math.max(fitScale(size), mobile ? MOBILE_INITIAL_SCALE : INITIAL_SCALE) }, size);
+  }
+
+  const points = spots.map(toBoardPixels);
+  const minX = Math.min(...points.map((point) => point.x));
+  const maxX = Math.max(...points.map((point) => point.x));
+  const minY = Math.min(...points.map((point) => point.y));
+  const maxY = Math.max(...points.map((point) => point.y));
+  // Fit occupied slots, including room for the posters themselves, so the
+  // first view is centred and doesn't cut off the outer columns or rows.
+  const scale = Math.max(fitScale(size), Math.min(
+    MOBILE_INITIAL_SCALE,
+    Math.max(1, size.width - 2 * VIEW_PADDING) / (maxX - minX + CELL_WIDTH),
+    Math.max(1, size.height - 2 * VIEW_PADDING) / (maxY - minY + CELL_HEIGHT),
+  ));
+  return constrainView({ x: -(minX + maxX) / 2 * scale, y: -(minY + maxY) / 2 * scale, scale }, size);
 }
 
 export function constrainView(view: BoardView, size: ViewportSize): BoardView {

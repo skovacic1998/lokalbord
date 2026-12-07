@@ -4,22 +4,34 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { canCaptureAnalytics, captureAnalytics, subscribeAnalytics } from "@/lib/analytics";
+import { EventList } from "@/components/board/event-list";
+import listStyles from "@/components/board/event-list.module.css";
 import { BoardViewport } from "@/components/board/board-viewport";
 import { EventDetailsDialog } from "@/components/board/event-details-dialog";
 import { Modal } from "@/components/board/modal";
 import { SubmitEventDialog } from "@/components/board/submit-event-dialog";
-import { DemoPrompt } from "@/components/board/demo-prompt";
 import { MissingEventPrompt } from "@/components/board/missing-event-prompt";
 import { useBoardEvents } from "@/hooks/use-board-events";
 import { useBoardNavigation } from "@/hooks/use-board-navigation";
 import { useNewPosters } from "@/hooks/use-new-posters";
 import type { Event, EventSubmissionDraft } from "@/lib/events";
+import { openCookieSettings } from "@/lib/consent-ui";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Lokalbord() {
+  const [listVisible, setListVisible] = useState(false);
   const [selected, setSelected] = useState<Event | null>(null);
   const [eventUnavailable, setEventUnavailable] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
+  const [missingOpen, setMissingOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 600px)");
+    function closeMenuOnDesktop() { if (!mobile.matches) setMenuOpen(false); }
+    mobile.addEventListener("change", closeMenuOnDesktop);
+    return () => mobile.removeEventListener("change", closeMenuOnDesktop);
+  }, []);
+
   const { activeEvents, now, submitEvent, notice, isLoading, loadError, refresh } =
     useBoardEvents();
   const navigation = useBoardNavigation((id) => {
@@ -28,9 +40,9 @@ export function Lokalbord() {
     if (event) {
       openEvent(event);
     }
-  });
-  const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
-  const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh);
+  }, activeEvents, isLoading, loadError);
+  const boardVisible = !listVisible && navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen && !missingOpen && !menuOpen;
+  const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh, listVisible && !isLoading && !loadError);
 
   const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
   const trackedPoster = useRef<string | null>(null);
@@ -112,7 +124,7 @@ export function Lokalbord() {
         <div className="wall-brand">
           <button
             type="button"
-            onClick={navigation.resetView}
+            onClick={() => { setListVisible(false); navigation.resetView(); }}
             aria-label="Lokalbord — prikaži cijeli pano"
           >
             LOKALBORD
@@ -126,6 +138,7 @@ export function Lokalbord() {
           </button>
         </div>
       </header>
+      <div aria-hidden={listVisible} inert={listVisible} style={{ visibility: listVisible ? "hidden" : "visible" }}>
       <BoardViewport
         events={activeEvents}
         newPosterIds={newPosterIds}
@@ -136,14 +149,33 @@ export function Lokalbord() {
         isLoading={isLoading}
         loadError={loadError}
       />
-      <MissingEventPrompt />
-      <DemoPrompt boardVisible={boardVisible} />
-      <nav className="board-footer" aria-label="Informacije o Lokalbordu">
+      </div>
+      <EventList events={activeEvents} now={now} onSelect={openEvent} isLoading={isLoading} loadError={loadError} visible={listVisible} onRetry={refresh} />
+      <div className={listStyles.switcher} role="group" aria-label="Prikaz događaja">
+        <button type="button" aria-pressed={!listVisible} onClick={() => setListVisible(false)}>Pano</button>
+        <button type="button" aria-pressed={listVisible} onClick={() => setListVisible(true)}>Popis</button>
+      </div>
+      <button className="missing-event-trigger desktop-missing-event" type="button" onClick={() => setMissingOpen(true)}>
+        Nedostaje neki događaj? <span aria-hidden="true">↗</span>
+      </button>
+      <MissingEventPrompt open={missingOpen} onClose={() => setMissingOpen(false)} />
+      <nav className="board-footer desktop-board-footer" aria-label="Informacije o Lokalbordu">
         <Link className="board-news-link" href="/novosti">Što je novo?</Link>
         <Link href="/kako-koristiti">Kako koristiti</Link>
         <Link href="/uvjeti-koristenja">Uvjeti korištenja</Link>
         <Link href="/politika-privatnosti">Privatnost</Link>
       </nav>
+      <details className="mobile-board-menu" open={menuOpen} onToggle={(event) => setMenuOpen(event.currentTarget.open)}>
+        <summary>Izbornik</summary>
+        <nav aria-label="Informacije o Lokalbordu">
+          <Link href="/novosti">Što je novo?</Link>
+          <Link href="/kako-koristiti">Kako koristiti</Link>
+          <Link href="/uvjeti-koristenja">Uvjeti korištenja</Link>
+          <Link href="/politika-privatnosti">Privatnost</Link>
+          <button type="button" onClick={() => { setMenuOpen(false); openCookieSettings(); }}>Postavke kolačića</button>
+          <button type="button" onClick={() => { setMenuOpen(false); setMissingOpen(true); }}>Nedostaje neki događaj? ↗</button>
+        </nav>
+      </details>
       {selected && <EventDetailsDialog event={selected} onClose={closeEvent} />}
       {eventUnavailable && (
         <Modal className="submit-modal" titleId="unavailable-title" onClose={closeEvent}>

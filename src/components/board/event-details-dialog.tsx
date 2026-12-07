@@ -5,6 +5,7 @@ import type { Event } from "@/lib/events";
 import { formatDate } from "@/lib/format-date";
 import { Modal } from "./modal";
 import { Poster } from "./poster";
+import styles from "./event-details-dialog.module.css";
 
 type EventDetailsDialogProps = {
   event: Event;
@@ -61,7 +62,7 @@ export function EventDetailsDialog({
   }
 
   return (
-    <Modal className="detail-modal" titleId="detail-title" onClose={onClose}>
+    <Modal className={`detail-modal ${styles.modal}`} titleId="detail-title" onClose={onClose}>
       <div className="detail-poster-column">
         <DetailPoster key={`${event.id}:${event.previewImage ?? event.image ?? ""}`} event={event} />
       </div>
@@ -92,7 +93,7 @@ export function EventDetailsDialog({
           </div>
         </div>
         <button className="detail-back" type="button" onClick={onClose}>
-          <ArrowLeft size={18} /> Natrag na pano
+          <ArrowLeft size={18} /> Natrag
         </button>
       </div>
     </Modal>
