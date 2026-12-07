@@ -1,7 +1,8 @@
 .switcher {
   position: fixed;
   z-index: 11;
-  bottom: 72px;
+  top: 72px;
+  bottom: auto;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -23,8 +24,8 @@
   background: var(--text);
   color: var(--surface);
 }
-.list { position: fixed; inset: 0; overflow-y: auto; background: var(--page); color: var(--text); }
-.content { max-width: 700px; margin: auto; padding: 125px 16px 140px; }
+.list { position: fixed; inset: 132px 0 64px; overflow-y: auto; overscroll-behavior: contain; background: var(--page); color: var(--text); }
+.content { max-width: 700px; margin: auto; padding: 0 16px 24px; }
 .filters { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 16px; }
 .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .card { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px; border: 0; background: var(--surface); color: inherit; text-align: left; cursor: pointer; }
@@ -35,6 +36,10 @@
 
 .retry { min-height: 44px; padding: 10px 14px; border: 1px solid var(--text); background: var(--surface); color: var(--text); }
 @media (max-width: 600px) {
-  .switcher { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 184px); }
-  :global(body:has(.mobile-board-menu)) .switcher { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px); }
+  .switcher { top: 66px; }
+  .list { top: 126px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 128px); }
+  :global(body:has(.mobile-board-menu)) .list { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px); }
 }
+
+/* Keep the onboarding card below the view switcher. */
+.switcher ~ :global(.demo-prompt) { top: 132px; }
