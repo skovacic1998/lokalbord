@@ -31,8 +31,12 @@
 @media (max-width: 600px) {
   .hint {
     position: absolute;
-    top: 76px;
-    left: 16px;
+    top: 126px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 32px);
+    text-align: center;
     display: block;
     margin: 0;
     padding: 4px 6px;
@@ -44,6 +48,7 @@
 }
 
 @media (max-height: 500px) {
+  .hint { display: none; }
   .controls {
     top: 108px;
     right: 16px;
