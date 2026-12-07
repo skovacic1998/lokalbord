@@ -138,7 +138,7 @@ export function Lokalbord() {
           </button>
         </div>
       </header>
-      <div aria-hidden={listVisible} inert={listVisible} style={{ visibility: listVisible ? "hidden" : "visible" }}>
+      <div hidden={listVisible}>
       <BoardViewport
         events={activeEvents}
         newPosterIds={newPosterIds}
