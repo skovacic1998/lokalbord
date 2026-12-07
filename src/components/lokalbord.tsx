@@ -14,12 +14,22 @@ import { useBoardEvents } from "@/hooks/use-board-events";
 import { useBoardNavigation } from "@/hooks/use-board-navigation";
 import { useNewPosters } from "@/hooks/use-new-posters";
 import type { Event, EventSubmissionDraft } from "@/lib/events";
+import { openCookieSettings } from "@/lib/consent-ui";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Lokalbord() {
   const [selected, setSelected] = useState<Event | null>(null);
   const [eventUnavailable, setEventUnavailable] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
+  const [missingOpen, setMissingOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 600px)");
+    function closeMenuOnDesktop() { if (!mobile.matches) setMenuOpen(false); }
+    mobile.addEventListener("change", closeMenuOnDesktop);
+    return () => mobile.removeEventListener("change", closeMenuOnDesktop);
+  }, []);
+
   const { activeEvents, now, submitEvent, notice, isLoading, loadError, refresh } =
     useBoardEvents();
   const navigation = useBoardNavigation((id) => {
@@ -29,7 +39,7 @@ export function Lokalbord() {
       openEvent(event);
     }
   });
-  const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen;
+  const boardVisible = navigation.ready && !isLoading && !loadError && !selected && !eventUnavailable && !submitOpen && !missingOpen && !menuOpen;
   const newPosterIds = useNewPosters(activeEvents, boardVisible, refresh);
 
   const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
@@ -136,14 +146,28 @@ export function Lokalbord() {
         isLoading={isLoading}
         loadError={loadError}
       />
-      <MissingEventPrompt />
+      <button className="missing-event-trigger desktop-missing-event" type="button" onClick={() => setMissingOpen(true)}>
+        Nedostaje neki događaj? <span aria-hidden="true">↗</span>
+      </button>
+      <MissingEventPrompt open={missingOpen} onClose={() => setMissingOpen(false)} />
       <DemoPrompt boardVisible={boardVisible} />
-      <nav className="board-footer" aria-label="Informacije o Lokalbordu">
+      <nav className="board-footer desktop-board-footer" aria-label="Informacije o Lokalbordu">
         <Link className="board-news-link" href="/novosti">Što je novo?</Link>
         <Link href="/kako-koristiti">Kako koristiti</Link>
         <Link href="/uvjeti-koristenja">Uvjeti korištenja</Link>
         <Link href="/politika-privatnosti">Privatnost</Link>
       </nav>
+      <details className="mobile-board-menu" open={menuOpen} onToggle={(event) => setMenuOpen(event.currentTarget.open)}>
+        <summary>Izbornik</summary>
+        <nav aria-label="Informacije o Lokalbordu">
+          <Link href="/novosti">Što je novo?</Link>
+          <Link href="/kako-koristiti">Kako koristiti</Link>
+          <Link href="/uvjeti-koristenja">Uvjeti korištenja</Link>
+          <Link href="/politika-privatnosti">Privatnost</Link>
+          <button type="button" onClick={() => { setMenuOpen(false); openCookieSettings(); }}>Postavke kolačića</button>
+          <button type="button" onClick={() => { setMenuOpen(false); setMissingOpen(true); }}>Nedostaje neki događaj? ↗</button>
+        </nav>
+      </details>
       {selected && <EventDetailsDialog event={selected} onClose={closeEvent} />}
       {eventUnavailable && (
         <Modal className="submit-modal" titleId="unavailable-title" onClose={closeEvent}>
