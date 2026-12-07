@@ -37,19 +37,23 @@ export function fitBoard(size: ViewportSize): BoardView {
 
 export function initialBoardView(size: ViewportSize, spots: readonly Spot[] = []): BoardView {
   const mobile = size.width <= MOBILE_BREAKPOINT;
-  const scale = Math.max(fitScale(size), mobile ? MOBILE_INITIAL_SCALE : INITIAL_SCALE);
-  // Center the occupied area, while avoiding an empty view on very sparse boards.
-  const points = mobile ? spots.map(toBoardPixels) : [];
-  const center = points.length ? {
-    x: (Math.min(...points.map((point) => point.x)) + Math.max(...points.map((point) => point.x))) / 2,
-    y: (Math.min(...points.map((point) => point.y)) + Math.max(...points.map((point) => point.y))) / 2,
-  } : { x: 0, y: 0 };
-  const visibleNearCenter = points.some((point) =>
-    Math.abs(point.x - center.x) * scale <= size.width / 2 - 40 &&
-    Math.abs(point.y - center.y) * scale <= size.height / 2 - 56);
-  const focus = visibleNearCenter || !points.length ? center : points.reduce((nearest, point) =>
-    Math.hypot(point.x - center.x, point.y - center.y) < Math.hypot(nearest.x - center.x, nearest.y - center.y) ? point : nearest);
-  return constrainView({ x: -focus.x * scale, y: -focus.y * scale, scale }, size);
+  if (!mobile || !spots.length) {
+    return constrainView({ x: 0, y: 0, scale: Math.max(fitScale(size), mobile ? MOBILE_INITIAL_SCALE : INITIAL_SCALE) }, size);
+  }
+
+  const points = spots.map(toBoardPixels);
+  const minX = Math.min(...points.map((point) => point.x));
+  const maxX = Math.max(...points.map((point) => point.x));
+  const minY = Math.min(...points.map((point) => point.y));
+  const maxY = Math.max(...points.map((point) => point.y));
+  // Fit occupied slots, including room for the posters themselves, so the
+  // first view is centred and doesn't cut off the outer columns or rows.
+  const scale = Math.max(fitScale(size), Math.min(
+    MOBILE_INITIAL_SCALE,
+    Math.max(1, size.width - 2 * VIEW_PADDING) / (maxX - minX + CELL_WIDTH),
+    Math.max(1, size.height - 2 * VIEW_PADDING) / (maxY - minY + CELL_HEIGHT),
+  ));
+  return constrainView({ x: -(minX + maxX) / 2 * scale, y: -(minY + maxY) / 2 * scale, scale }, size);
 }
 
 export function constrainView(view: BoardView, size: ViewportSize): BoardView {
