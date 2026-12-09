@@ -1,3 +1,8 @@
+.backdrop { animation: detailBackdropIn 300ms ease-out both; }
+.modal :global(.detail-copy), .modal :global(.modal-close) { animation: detailContentIn 320ms ease-out both; }
+@keyframes detailBackdropIn { from { background-color: transparent; } to { background-color: #0006; } }
+@keyframes detailContentIn { from { opacity: 0; } to { opacity: 1; } }
+
 /* The date itself opens the calendar choices, keeping the facts together. */
 .modal :global(.detail-facts) > .calendarFact {
   display: block;
@@ -56,23 +61,23 @@
 .calendarFallback { display: flex; align-items: center; gap: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .calendarTrigger, .calendarPanel, .chevron { transition: none; }
+  .backdrop, .modal :global(.detail-copy), .modal :global(.modal-close) { animation: none; }
 }
 
 @media (max-width: 600px) {
-  .modal {
+  .modal.modal {
     align-items: stretch;
     gap: 0;
-    padding-top: 32px;
+    padding-top: 12px;
   }
 
   .modal :global(.modal-close) {
-    position: sticky;
-    top: 0;
+    position: relative;
+    top: auto;
     right: auto;
     align-self: flex-end;
-    z-index: 1;
-    margin: -22px -10px 0 0;
-    background: var(--page);
+    flex: none;
+    margin: 0 -8px 0 0;
   }
 
   .modal :global(.detail-copy) {

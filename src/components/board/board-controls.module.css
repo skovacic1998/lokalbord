@@ -29,9 +29,10 @@
 }
 
 @media (max-width: 600px) {
+  .controls { display: none; }
   .hint {
     position: absolute;
-    top: 160px;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%);
     width: max-content;
@@ -40,7 +41,6 @@
     display: block;
     margin: 0;
     padding: 4px 6px;
-    background: var(--page-overlay);
     color: var(--muted);
     font: 11px monospace;
     pointer-events: none;

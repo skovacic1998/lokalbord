@@ -46,12 +46,12 @@ export function initialBoardView(size: ViewportSize, spots: readonly Spot[] = []
   const maxX = Math.max(...points.map((point) => point.x));
   const minY = Math.min(...points.map((point) => point.y));
   const maxY = Math.max(...points.map((point) => point.y));
-  // Fit occupied slots, including room for the posters themselves, so the
-  // first view is centred and doesn't cut off the outer columns or rows.
+  // Keep the mobile posters legible even when the header reduces the viewport.
+  // The outer rows can extend slightly beyond the viewport and be reached by panning.
   const scale = Math.max(fitScale(size), Math.min(
     MOBILE_INITIAL_SCALE,
     Math.max(1, size.width - 2 * VIEW_PADDING) / (maxX - minX + CELL_WIDTH),
-    Math.max(1, size.height - 2 * VIEW_PADDING) / (maxY - minY + CELL_HEIGHT),
+    Math.max(1, size.height * 1.15 - 2 * VIEW_PADDING) / (maxY - minY + CELL_HEIGHT),
   ));
   return constrainView({ x: -(minX + maxX) / 2 * scale, y: -(minY + maxY) / 2 * scale, scale }, size);
 }

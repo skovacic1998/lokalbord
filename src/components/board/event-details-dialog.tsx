@@ -11,6 +11,8 @@ import styles from "./event-details-dialog.module.css";
 type EventDetailsDialogProps = {
   event: Event;
   onClose: () => void;
+  origin: DOMRect | null;
+  getOrigin: () => DOMRect | null;
 };
 
 function DetailPoster({ event }: { event: Event }) {
@@ -26,8 +28,11 @@ function DetailPoster({ event }: { event: Event }) {
 export function EventDetailsDialog({
   event,
   onClose,
+  origin,
+  getOrigin,
 }: EventDetailsDialogProps) {
   const [copyStatus, setCopyStatus] = useState("");
+  const [closing, setClosing] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const calendarId = useId();
   const hasCalendar = Number.isFinite(Date.parse(event.startsAt));
@@ -77,7 +82,7 @@ export function EventDetailsDialog({
   }
 
   return (
-    <Modal className={`detail-modal ${styles.modal}`} titleId="detail-title" onClose={onClose}>
+    <Modal className={`detail-modal ${styles.modal}`} backdropClassName={styles.backdrop} titleId="detail-title" onClose={() => setClosing(true)} origin={origin} getOrigin={getOrigin} closing={closing} onClosed={onClose}>
       <div className="detail-poster-column">
         <DetailPoster key={`${event.id}:${event.previewImage ?? event.image ?? ""}`} event={event} />
       </div>
@@ -125,7 +130,7 @@ export function EventDetailsDialog({
             </span>
           </div>
         </div>
-        <button className="detail-back" type="button" onClick={onClose}>
+        <button className="detail-back" type="button" onClick={() => setClosing(true)}>
           <ArrowLeft size={18} /> Natrag
         </button>
       </div>

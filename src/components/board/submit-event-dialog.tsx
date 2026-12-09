@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { ArrowRight, Plus, UploadCloud } from "lucide-react";
 import Link from "next/link";
 import { categories, type Category, type EventSubmissionDraft } from "@/lib/events";
@@ -16,14 +16,19 @@ function minimumEndTime(startsAt: string) {
 
 type SubmitEventDialogProps = {
   open: boolean;
+  closing: boolean;
+  origin: DOMRect | null;
+  getOrigin: () => DOMRect | null;
   onClose: () => void;
+  onClosed: () => void;
   onSubmit: (draft: EventSubmissionDraft, imageFile: File | null) => Promise<void>;
 };
 
-export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialogProps) {
+export function SubmitEventDialog({ open, closing, origin, getOrigin, onClose, onClosed, onSubmit }: SubmitEventDialogProps) {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitting = useRef(false);
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const minEndsAt = minimumEndTime(startsAt);
@@ -54,6 +59,7 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (closing || submitting.current) return;
     const form = new FormData(e.currentTarget);
     const title = String(form.get("title") ?? "").trim();
     const startsAt = String(form.get("startsAt") ?? "");
@@ -84,6 +90,7 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
     }
 
     setFormError("");
+    submitting.current = true;
     setIsSubmitting(true);
     try {
       await onSubmit({
@@ -103,6 +110,7 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
     } catch (error: unknown) {
       setFormError(error instanceof Error ? error.message : "Slanje prijedloga nije uspjelo.");
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   }
@@ -110,7 +118,7 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
   if (!open) return null;
 
   return (
-    <Modal className="submit-modal" titleId="submit-title" onClose={onClose}>
+    <Modal className="submit-modal" backdropClassName="submit-backdrop" titleId="submit-title" onClose={() => { if (!submitting.current) onClose(); }} closeDisabled={isSubmitting || closing} origin={origin} getOrigin={getOrigin} closing={closing} onClosed={onClosed}>
       <h2 id="submit-title">Dodaj plakat</h2>
       <p className="form-intro">
         Pošalji prijedlog događaja na pregled. Nakon odobrenja pojavit će se na panou.
@@ -176,10 +184,10 @@ export function SubmitEventDialog({ open, onClose, onSubmit }: SubmitEventDialog
         {formError && <p className="form-error" role="alert">{formError}</p>}
         <p className="form-legal">
           Podatke koristimo za pregled prijedloga i kontakt u vezi s događajem. Više u{" "}
-          <Link href="/politika-privatnosti">politici privatnosti</Link> i{" "}
-          <Link href="/uvjeti-koristenja">uvjetima korištenja</Link>.
+          <Link href="/politika-privatnosti" aria-disabled={isSubmitting} tabIndex={isSubmitting ? -1 : undefined} onClick={(event) => { if (submitting.current) event.preventDefault(); }}>politici privatnosti</Link> i{" "}
+          <Link href="/uvjeti-koristenja" aria-disabled={isSubmitting} tabIndex={isSubmitting ? -1 : undefined} onClick={(event) => { if (submitting.current) event.preventDefault(); }}>uvjetima korištenja</Link>.
         </p>
-        <button className="primary-button submit-button" type="submit" disabled={isSubmitting}>
+        <button className="primary-button submit-button" type="submit" disabled={isSubmitting || closing}>
           <Plus size={19} /> {isSubmitting ? "Šaljem…" : "Pošalji na pregled"} <ArrowRight size={18} />
         </button>
       </form>

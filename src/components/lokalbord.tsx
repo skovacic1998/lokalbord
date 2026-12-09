@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, ChevronDown, Menu, X } from "lucide-react";
+import { Check, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { canCaptureAnalytics, captureAnalytics, subscribeAnalytics } from "@/lib/analytics";
 import { EventList } from "@/components/board/event-list";
@@ -23,6 +23,9 @@ export function Lokalbord() {
   const [selected, setSelected] = useState<Event | null>(null);
   const [eventUnavailable, setEventUnavailable] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
+  const [submitClosing, setSubmitClosing] = useState(false);
+  const submitOrigin = useRef<DOMRect | null>(null);
+  const submitOriginElement = useRef<HTMLElement | null>(null);
   const [missingOpen, setMissingOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -65,6 +68,8 @@ export function Lokalbord() {
 
   const analyticsEnabled = useSyncExternalStore(subscribeAnalytics, canCaptureAnalytics, () => false);
   const trackedPoster = useRef<string | null>(null);
+  const posterOrigin = useRef<DOMRect | null>(null);
+  const posterOriginElement = useRef<HTMLElement | null>(null);
   const trackedSubmission = useRef(false);
 
   useEffect(() => {
@@ -100,10 +105,23 @@ export function Lokalbord() {
       poster_selected: Boolean(imageFile),
       poster_uploaded: result.posterUploaded,
     });
-    setSubmitOpen(false);
+    setSubmitClosing(true);
   }
 
-  function openEvent(event: Event) {
+  function openSubmit(origin: HTMLElement) {
+    submitOriginElement.current = origin;
+    submitOrigin.current = origin.getBoundingClientRect();
+    setSubmitClosing(false);
+    setSubmitOpen(true);
+  }
+
+  function openEvent(event: Event, origin?: HTMLElement) {
+    const poster = !listVisible
+      ? Array.from(document.querySelectorAll<HTMLElement>("[data-poster-id]"))
+        .find((element) => element.dataset.posterId === event.id)?.querySelector<HTMLElement>(".poster-frame")
+      : null;
+    posterOriginElement.current = origin ?? poster ?? null;
+    posterOrigin.current = posterOriginElement.current?.getBoundingClientRect() ?? null;
     const url = new URL(window.location.href);
     url.searchParams.set("event", event.id);
 
@@ -132,8 +150,13 @@ export function Lokalbord() {
     }
 
     syncSelectedEvent();
-    window.addEventListener("popstate", syncSelectedEvent);
-    return () => window.removeEventListener("popstate", syncSelectedEvent);
+    function onPopState() {
+      posterOrigin.current = null;
+      posterOriginElement.current = null;
+      syncSelectedEvent();
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, [activeEvents, isLoading, loadError]);
 
 
@@ -152,19 +175,19 @@ export function Lokalbord() {
         </div>
         <div className="wall-actions">
           <ThemeToggle />
-          <button type="button" onClick={() => setSubmitOpen(true)}>
+          <button type="button" onClick={(event) => openSubmit(event.currentTarget)}>
             DODAJ PLAKAT
           </button>
         </div>
       </header>
-      <div hidden={listVisible}>
+      <div className={listStyles.boardLayer} data-visible={!listVisible} inert={listVisible}>
       <BoardViewport
         events={activeEvents}
         newPosterIds={newPosterIds}
         now={now}
         navigation={navigation}
         onSelect={openEvent}
-        onAdd={() => setSubmitOpen(true)}
+        onAdd={openSubmit}
         isLoading={isLoading}
         loadError={loadError}
       />
@@ -195,12 +218,19 @@ export function Lokalbord() {
           <button type="button" onClick={() => { setMenuOpen(false); setMissingOpen(true); }}>Nedostaje neki događaj?</button>
         </nav>
         </div>
-        <button className="mobile-menu-trigger" type="button" aria-expanded={menuOpen} aria-controls="mobile-menu-navigation" onClick={() => setMenuOpen((open) => !open)}>
-          {menuOpen ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
-          Izbornik <ChevronDown className="mobile-menu-chevron" size={15} aria-hidden="true" />
+        <button className="mobile-menu-trigger" type="button" aria-label={menuOpen ? "Zatvori izbornik" : "Otvori izbornik"} aria-expanded={menuOpen} aria-controls="mobile-menu-navigation" onClick={() => setMenuOpen((open) => !open)}>
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
       </div>
-      {selected && <EventDetailsDialog event={selected} onClose={closeEvent} />}
+      {selected && <EventDetailsDialog key={selected.id} event={selected} onClose={closeEvent} origin={posterOrigin.current} getOrigin={() => {
+        if (!posterOrigin.current) return null;
+        const element = posterOriginElement.current;
+        if (element?.isConnected) return element.getBoundingClientRect();
+        if (!element?.classList.contains("poster-frame")) return null;
+        const poster = Array.from(document.querySelectorAll<HTMLElement>("[data-poster-id]"))
+          .find((item) => item.dataset.posterId === selected.id)?.querySelector<HTMLElement>(".poster-frame");
+        return poster?.getBoundingClientRect() ?? null;
+      }} />}
       {eventUnavailable && (
         <Modal className="submit-modal" titleId="unavailable-title" onClose={closeEvent}>
           <h2 id="unavailable-title">Ovaj događaj više nije dostupan.</h2>
@@ -211,7 +241,11 @@ export function Lokalbord() {
       )}
       <SubmitEventDialog
         open={submitOpen}
-        onClose={() => setSubmitOpen(false)}
+        closing={submitClosing}
+        origin={submitOrigin.current}
+        getOrigin={() => submitOriginElement.current?.isConnected ? submitOriginElement.current.getBoundingClientRect() : null}
+        onClose={() => setSubmitClosing(true)}
+        onClosed={() => { setSubmitOpen(false); setSubmitClosing(false); }}
         onSubmit={handleSubmit}
       />
       {notice && (
