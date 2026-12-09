@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { canCaptureAnalytics, captureAnalytics, subscribeAnalytics } from "@/lib/analytics";
 import { EventList } from "@/components/board/event-list";
@@ -25,12 +25,31 @@ export function Lokalbord() {
   const [submitOpen, setSubmitOpen] = useState(false);
   const [missingOpen, setMissingOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const mobile = window.matchMedia("(max-width: 600px)");
     function closeMenuOnDesktop() { if (!mobile.matches) setMenuOpen(false); }
     mobile.addEventListener("change", closeMenuOnDesktop);
     return () => mobile.removeEventListener("change", closeMenuOnDesktop);
   }, []);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function dismiss(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuRef.current?.querySelector<HTMLButtonElement>(".mobile-menu-trigger")?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   const { activeEvents, now, submitEvent, notice, isLoading, loadError, refresh } =
     useBoardEvents();
@@ -165,17 +184,22 @@ export function Lokalbord() {
         <Link href="/uvjeti-koristenja">Uvjeti korištenja</Link>
         <Link href="/politika-privatnosti">Privatnost</Link>
       </nav>
-      <details className="mobile-board-menu" open={menuOpen} onToggle={(event) => setMenuOpen(event.currentTarget.open)}>
-        <summary>Izbornik</summary>
-        <nav aria-label="Informacije o Lokalbordu">
+      <div className="mobile-board-menu" ref={menuRef}>
+        <div className="mobile-menu-panel" data-open={menuOpen} inert={!menuOpen}>
+        <nav id="mobile-menu-navigation" aria-label="Informacije o Lokalbordu">
           <Link href="/novosti">Što je novo?</Link>
           <Link href="/kako-koristiti">Kako koristiti</Link>
           <Link href="/uvjeti-koristenja">Uvjeti korištenja</Link>
           <Link href="/politika-privatnosti">Privatnost</Link>
           <button type="button" onClick={() => { setMenuOpen(false); openCookieSettings(); }}>Postavke kolačića</button>
-          <button type="button" onClick={() => { setMenuOpen(false); setMissingOpen(true); }}>Nedostaje neki događaj? ↗</button>
+          <button type="button" onClick={() => { setMenuOpen(false); setMissingOpen(true); }}>Nedostaje neki događaj?</button>
         </nav>
-      </details>
+        </div>
+        <button className="mobile-menu-trigger" type="button" aria-expanded={menuOpen} aria-controls="mobile-menu-navigation" onClick={() => setMenuOpen((open) => !open)}>
+          {menuOpen ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
+          Izbornik <ChevronDown className="mobile-menu-chevron" size={15} aria-hidden="true" />
+        </button>
+      </div>
       {selected && <EventDetailsDialog event={selected} onClose={closeEvent} />}
       {eventUnavailable && (
         <Modal className="submit-modal" titleId="unavailable-title" onClose={closeEvent}>

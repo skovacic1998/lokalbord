@@ -1,6 +1,7 @@
-import { useState, type CSSProperties } from "react";
-import { ArrowLeft, CalendarDays, MapPin, Share2 } from "lucide-react";
+import { useId, useState, type CSSProperties } from "react";
+import { ArrowLeft, CalendarDays, ChevronDown, Download, ExternalLink, MapPin, Share2 } from "lucide-react";
 import { captureAnalytics } from "@/lib/analytics";
+import { calendarFile, googleCalendarUrl } from "@/lib/calendar";
 import type { Event } from "@/lib/events";
 import { formatDate } from "@/lib/format-date";
 import { Modal } from "./modal";
@@ -27,6 +28,20 @@ export function EventDetailsDialog({
   onClose,
 }: EventDetailsDialogProps) {
   const [copyStatus, setCopyStatus] = useState("");
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendarId = useId();
+  const hasCalendar = Number.isFinite(Date.parse(event.startsAt));
+
+  function downloadCalendar() {
+    const content = calendarFile(event, window.location.origin);
+    if (!content) return;
+    const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "lokalbord-dogadaj.ics";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
 
   async function handleShare() {
     const url = new URL(window.location.href);
@@ -77,12 +92,30 @@ export function EventDetailsDialog({
         {copyStatus && <div className="detail-copy-status" role="status">{copyStatus}</div>}
         <p>{event.description}</p>
         <div className="detail-facts">
-          <div>
-            <CalendarDays size={19} />
-            <span>
-              <small>DATUM I VRIJEME</small>
-              {formatDate(event.startsAt)}
-            </span>
+          <div className={styles.calendarFact}>
+            {hasCalendar ? (
+              <>
+                <button className={styles.calendarTrigger} type="button" aria-expanded={calendarOpen} aria-controls={calendarId} onClick={() => setCalendarOpen(!calendarOpen)}>
+                  <CalendarDays size={19} aria-hidden="true" />
+                  <span className={styles.calendarDate}>
+                    <small>DATUM I VRIJEME</small>
+                    <span>{formatDate(event.startsAt)}</span>
+                    <span className={styles.calendarHint}>Dodaj u kalendar</span>
+                  </span>
+                  <ChevronDown className={styles.chevron} size={17} aria-hidden="true" />
+                </button>
+                <div id={calendarId} className={styles.calendarPanel} data-open={calendarOpen} inert={!calendarOpen}>
+                  <div className={styles.calendarPanelInner}>
+                    <div className={styles.calendarOptions}>
+                      <a href={googleCalendarUrl(event, "https://lokalbord.skovacic.dev") ?? undefined} target="_blank" rel="noopener noreferrer">Google kalendar <ExternalLink size={16} aria-hidden="true" /></a>
+                      <button type="button" onClick={downloadCalendar}>Apple, Outlook i ostali <Download size={16} aria-hidden="true" /></button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className={styles.calendarFallback}><CalendarDays size={19} /><span><small>DATUM I VRIJEME</small>{formatDate(event.startsAt)}</span></div>
+            )}
           </div>
           <div>
             <MapPin size={19} />

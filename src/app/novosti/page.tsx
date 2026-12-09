@@ -8,6 +8,12 @@ export const metadata: Metadata = {
 
 const updates = [
   {
+    date: "2026-12-09",
+    dateLabel: "9. 12. 2026.",
+    title: "Spremi događaj u kalendar",
+    description: "Pronašao si nešto zanimljivo? U detaljima događaja dodirni datum i vrijeme te ga dodaj u svoj kalendar. Uredili smo i mobilni izbornik kako bi njegove opcije bilo lakše odabrati.",
+  },
+  {
     date: "2026-12-07",
     dateLabel: "7. 12. 2026.",
     title: "Lakše pregledavanje događaja na mobitelu",

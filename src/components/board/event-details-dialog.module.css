@@ -1,3 +1,63 @@
+/* The date itself opens the calendar choices, keeping the facts together. */
+.modal :global(.detail-facts) > .calendarFact {
+  display: block;
+  min-width: 0;
+}
+.calendarTrigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  margin: -10px -12px;
+  width: calc(100% + 24px);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.calendarTrigger:hover, .calendarTrigger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  border-color: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.calendarTrigger > svg:first-child { flex: none; }
+.modal .calendarDate { flex: 1; min-width: 0; gap: 5px; }
+.modal .calendarHint { color: var(--muted); font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.chevron { flex: none; color: var(--muted); transition: transform 220ms ease; }
+.calendarTrigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.calendarPanel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 240ms ease, opacity 180ms ease; }
+.calendarPanel[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.calendarPanelInner { min-height: 0; overflow: hidden; }
+.calendarOptions { display: grid; gap: 4px; padding: 20px 0 2px 31px; }
+.calendarOptions a, .calendarOptions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.calendarOptions a:hover, .calendarOptions button:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.calendarOptions svg { flex: none; color: var(--muted); }
+.calendarTrigger:focus-visible, .calendarOptions a:focus-visible, .calendarOptions button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.calendarFallback { display: flex; align-items: center; gap: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .calendarTrigger, .calendarPanel, .chevron { transition: none; }
+}
+
 @media (max-width: 600px) {
   .modal {
     align-items: stretch;
@@ -50,4 +110,5 @@
   .modal :global(.detail-back) {
     order: 6;
   }
+
 }
