@@ -1,0 +1,118 @@
+.backdrop { animation: detailBackdropIn 300ms ease-out both; }
+.modal :global(.detail-copy), .modal :global(.modal-close) { animation: detailContentIn 320ms ease-out both; }
+@keyframes detailBackdropIn { from { background-color: transparent; } to { background-color: #0006; } }
+@keyframes detailContentIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal :global(.detail-facts) > .fact {
+  display: block;
+  min-width: 0;
+}
+.factTrigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  padding: 8px 12px;
+  margin: -8px -12px;
+  width: calc(100% + 24px);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.factTrigger:hover, .factTrigger[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  border-color: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.factTrigger > svg:first-child { flex: none; }
+.modal .factText { flex: 1; min-width: 0; gap: 5px; overflow-wrap: anywhere; }
+.modal .factHint { color: var(--muted); font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.factIcon { flex: none; color: var(--muted); transition: transform 220ms ease; }
+.factTrigger[aria-expanded="true"] .factIcon { transform: rotate(180deg); }
+.calendarPanel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 240ms ease, opacity 180ms ease; }
+.calendarPanel[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.calendarPanelInner { min-height: 0; overflow: hidden; }
+.calendarOptions { display: grid; gap: 4px; padding: 20px 0 2px 31px; }
+.calendarOptions a, .calendarOptions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.calendarOptions a:hover, .calendarOptions button:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.calendarOptions svg { flex: none; color: var(--muted); }
+.factTrigger:focus-visible, .calendarOptions a:focus-visible, .calendarOptions button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.factFallback { display: flex; align-items: center; gap: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .factTrigger, .calendarPanel, .factIcon { transition: none; }
+  .backdrop, .modal :global(.detail-copy), .modal :global(.modal-close) { animation: none; }
+}
+
+@media (max-width: 600px) {
+  .modal.modal {
+    align-items: stretch;
+    gap: 0;
+    padding-top: 12px;
+  }
+
+  .modal :global(.modal-close) {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-end;
+    flex: none;
+    margin: 0 -8px 0 0;
+  }
+
+  .modal :global(.detail-copy) {
+    display: contents;
+  }
+
+  .modal :global(.detail-title-row) {
+    order: 0;
+  }
+
+  .modal :global(.detail-facts) {
+    order: 1;
+    gap: 18px;
+    margin: 4px 0 20px;
+  }
+
+  .modal :global(.detail-poster-column) {
+    order: 2;
+    align-self: center;
+    margin-bottom: 20px;
+  }
+
+  .modal :global(.eyebrow) {
+    order: 3;
+  }
+
+  .modal :global(.detail-copy-status) {
+    order: 4;
+  }
+
+  .modal :global(.detail-copy p) {
+    order: 5;
+  }
+
+  .modal :global(.detail-back) {
+    order: 6;
+  }
+
+}
